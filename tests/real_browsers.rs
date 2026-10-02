@@ -411,3 +411,95 @@ fn real_lightpanda_public_page_extraction() {
     assert!(links.trim().parse::<u32>().unwrap() > 50, "{links}");
     ok(&d.cli(&["close", &job]));
 }
+
+/// Loopback HTTP server that echoes the request's Cookie header into the page.
+fn cookie_echo_server() -> u16 {
+    use std::io::{BufRead, BufReader, Write};
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = l.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        for s in l.incoming().flatten() {
+            let mut r = BufReader::new(s.try_clone().unwrap());
+            let mut cookie = String::new();
+            let mut line = String::new();
+            while r.read_line(&mut line).unwrap_or(0) > 0 && line != "\r\n" {
+                if let Some(v) = line
+                    .strip_prefix("Cookie: ")
+                    .or_else(|| line.strip_prefix("cookie: "))
+                {
+                    cookie = v.trim().to_string();
+                }
+                line.clear();
+            }
+            let body = format!("<html><body><pre id=c>COOKIE[{cookie}]</pre></body></html>");
+            let mut s = s;
+            let _ = write!(
+                s,
+                "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+        }
+    });
+    port
+}
+
+#[test]
+fn real_cookie_import_reaches_the_server_and_dies_with_the_session() {
+    if !enabled() {
+        return;
+    }
+    let port = cookie_echo_server();
+    let d = Daemon::start();
+    let file = d.dir.path().join("cookies.txt");
+    fs::write(&file, "sid=REALSECRET42; pref=dark\n").unwrap();
+    let page = format!("http://127.0.0.1:{port}/");
+    for engine in ["chrome", "lightpanda"] {
+        let job = ok(&d.cli(&["start", "--engine", engine, "--wait", "30s"]))
+            .trim()
+            .to_string();
+        ok(&d.cli(&[
+            "cookies",
+            "import",
+            &job,
+            file.to_str().unwrap(),
+            "--domain",
+            "127.0.0.1",
+        ]));
+        ok(&d.cli(&["exec", &job, "--", "open", &page]));
+        let seen = ok(&d.cli(&["exec", &job, "--", "get", "text", "#c"]));
+        assert!(
+            seen.contains("sid=REALSECRET42"),
+            "{engine}: server saw {seen}"
+        );
+        ok(&d.cli(&["cookies", "clear", &job]));
+        ok(&d.cli(&["exec", &job, "--", "reload"]));
+        let seen = ok(&d.cli(&["exec", &job, "--", "get", "text", "#c"]));
+        assert!(seen.contains("COOKIE[]"), "{engine}: after clear {seen}");
+        ok(&d.cli(&[
+            "cookies",
+            "import",
+            &job,
+            file.to_str().unwrap(),
+            "--url",
+            &page,
+        ]));
+        ok(&d.cli(&["close", &job]));
+        assert!(!d.dir.path().join("state/jobs").join(&job).exists());
+
+        // A new session starts without the previous session's cookies.
+        let job2 = ok(&d.cli(&["start", "--engine", engine, "--wait", "30s"]))
+            .trim()
+            .to_string();
+        ok(&d.cli(&["exec", &job2, "--", "open", &page]));
+        let seen = ok(&d.cli(&["exec", &job2, "--", "get", "text", "#c"]));
+        assert!(
+            seen.contains("COOKIE[]"),
+            "{engine}: cookies leaked into a new session: {seen}"
+        );
+        ok(&d.cli(&["close", &job2]));
+    }
+    let log = fs::read_to_string(d.dir.path().join("daemon.log")).unwrap();
+    assert!(!log.contains("REALSECRET"));
+    let db = fs::read(d.dir.path().join("state/browserq.sqlite3")).unwrap();
+    assert!(!String::from_utf8_lossy(&db).contains("REALSECRET"));
+}

@@ -54,6 +54,20 @@ pub enum Request {
         #[serde(default)]
         timeout_ms: Option<u64>,
     },
+    /// Import cookies into a session. `content` is the cookie file (JSON,
+    /// cURL dump or Cookie header); it is staged 0600 in the job directory for
+    /// the duration of one `cookies set --curl` call and never persisted or logged.
+    ImportCookies {
+        agent: String,
+        job_id: String,
+        content: String,
+        #[serde(default)]
+        url: Option<String>,
+        #[serde(default)]
+        domain: Option<String>,
+        #[serde(default)]
+        timeout_ms: Option<u64>,
+    },
     Close {
         agent: String,
         job_id: String,

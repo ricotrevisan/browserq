@@ -128,6 +128,9 @@ const SPECS: &[Spec] = &[
     spec("console", &[], &[("--clear", false)], 0, 0, Pos::Any, R),
     spec("errors", &[], &[("--clear", false)], 0, 0, Pos::Any, R),
     spec("diff", &["snapshot"], &[], 0, 0, Pos::Any, R),
+    // Local browser state only. Cookie *import* has its own request type so
+    // values never travel in argv; reading cookies back is not offered.
+    spec("cookies", &["clear"], &[], 0, 0, Pos::Any, R),
     spec(
         "set",
         &["viewport", "device", "media", "geo", "offline"],
@@ -386,6 +389,64 @@ fn safe_file_name(a: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'_' || b == b'-')
 }
 
+/// Largest cookie file accepted for import.
+pub const MAX_COOKIE_BYTES: usize = 128 * 1024;
+
+/// Arguments for `cookies set --curl <staged file>` scoped by exactly one of
+/// `url` or `domain` (agent-browser rejects unscoped imports on about:blank).
+/// The cookie values themselves stay in the 0600 staged file.
+pub fn cookie_import_args(
+    staged: &Path,
+    url: Option<&str>,
+    domain: Option<&str>,
+) -> Result<Vec<String>, String> {
+    let mut a = vec![
+        "cookies".to_string(),
+        "set".into(),
+        "--curl".into(),
+        staged.to_string_lossy().into_owned(),
+    ];
+    match (url, domain) {
+        (Some(u), None) => {
+            a.push("--url".into());
+            a.push(check_url(u)?);
+        }
+        (None, Some(d)) => {
+            if !valid_domain(d) {
+                return Err("domain must be a host name like example.com or .example.com".into());
+            }
+            a.push("--domain".into());
+            a.push(d.to_string());
+        }
+        _ => return Err("cookie import needs exactly one of --url or --domain".into()),
+    }
+    Ok(a)
+}
+
+pub fn check_cookie_content(c: &str) -> Result<(), String> {
+    if c.trim().is_empty() {
+        return Err("cookie file is empty".into());
+    }
+    if c.len() > MAX_COOKIE_BYTES {
+        return Err(format!("cookie file larger than {MAX_COOKIE_BYTES} bytes"));
+    }
+    if c.bytes().any(|b| b == 0) {
+        return Err("cookie file contains NUL".into());
+    }
+    Ok(())
+}
+
+fn valid_domain(d: &str) -> bool {
+    let host = d.strip_prefix('.').unwrap_or(d);
+    !host.is_empty()
+        && d.len() <= 253
+        && !host.starts_with('-')
+        && !host.starts_with('.')
+        && host
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'.')
+}
+
 /// Only http(s) navigations (and about:blank). No file:, chrome:, devtools:,
 /// javascript:, data: or ws: URLs.
 fn check_url(u: &str) -> Result<String, String> {
@@ -488,7 +549,6 @@ mod tests {
             vec!["connect", "9222"],
             vec!["close"],
             vec!["close", "--all"],
-            vec!["cookies", "get"],
             vec!["storage", "local"],
             vec!["state", "save", "/tmp/x.json"],
             vec!["auth", "login", "x"],
@@ -558,6 +618,47 @@ mod tests {
             vec!["screenshot", "--annotate"],
         ] {
             assert!(v(&bad).is_err(), "accepted {bad:?}");
+        }
+    }
+
+    #[test]
+    fn cookie_import_is_scoped_and_value_free() {
+        let p = Path::new("/jobs/bq-x/secrets/cookies-1");
+        assert_eq!(
+            cookie_import_args(p, None, Some("example.com")).unwrap(),
+            vec![
+                "cookies",
+                "set",
+                "--curl",
+                "/jobs/bq-x/secrets/cookies-1",
+                "--domain",
+                "example.com"
+            ]
+        );
+        assert_eq!(
+            cookie_import_args(p, Some("https://app.example.com/x"), None).unwrap()[4..],
+            ["--url".to_string(), "https://app.example.com/x".to_string()]
+        );
+        assert!(cookie_import_args(p, None, None).is_err());
+        assert!(cookie_import_args(p, Some("https://a.example"), Some("a.example")).is_err());
+        for bad in ["", "-x.com", "a b.com", "a.com/x", "..com", "--cdp"] {
+            assert!(cookie_import_args(p, None, Some(bad)).is_err(), "{bad}");
+        }
+        assert!(cookie_import_args(p, Some("file:///etc/passwd"), None).is_err());
+        assert!(check_cookie_content("").is_err());
+        assert!(check_cookie_content(&"a".repeat(MAX_COOKIE_BYTES + 1)).is_err());
+        assert!(check_cookie_content("sid=1").is_ok());
+    }
+
+    #[test]
+    fn cookies_clear_is_the_only_passthrough_cookie_command() {
+        assert_eq!(v(&["cookies", "clear"]).unwrap().verb, "cookies clear");
+        for bad in [
+            vec!["cookies"],
+            vec!["cookies", "get"],
+            vec!["cookies", "set", "a", "b"],
+        ] {
+            assert!(v(&bad).is_err(), "{bad:?}");
         }
     }
 

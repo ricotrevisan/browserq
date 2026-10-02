@@ -10,7 +10,7 @@ use tokio::net::{UnixListener, UnixStream};
 use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::protocol::*;
-use crate::scheduler::{ConnId, Msg, Owner};
+use crate::scheduler::{ConnId, ExecReq, ExecTicket, Msg, Owner};
 use crate::supervisor::Supervisor;
 
 const MAX_REQUEST_BYTES: u64 = 256 * 1024;
@@ -91,6 +91,7 @@ async fn handle_conn(
         Request::Start { agent, .. }
         | Request::Wait { agent, .. }
         | Request::Exec { agent, .. }
+        | Request::ImportCookies { agent, .. }
         | Request::Close { agent, .. }
         | Request::Fallback { agent, .. }
         | Request::Status { agent, .. } => agent.clone(),
@@ -172,49 +173,28 @@ async fn handle_conn(
             if !valid_job_id(&job_id) {
                 return write(&mut w, &bad("malformed job id")).await;
             }
-            let (rtx, rrx) = oneshot::channel();
-            let _ = tx.send(Msg::ExecBegin {
-                owner,
-                job: job_id.clone(),
-                args,
-                timeout: ms(timeout_ms),
-                reply: rtx,
-            });
-            let ticket = match rrx.await {
-                Ok(Ok(t)) => t,
-                Ok(Err(e)) => return write(&mut w, &Response::Error(e)).await,
-                Err(_) => return write(&mut w, &shutting_down()).await,
+            let req = ExecReq::Passthrough(args);
+            let resp = exec(&tx, &sup, owner, job_id, req, ms(timeout_ms)).await;
+            write(&mut w, &resp).await
+        }
+        Request::ImportCookies {
+            job_id,
+            content,
+            url,
+            domain,
+            timeout_ms,
+            ..
+        } => {
+            if !valid_job_id(&job_id) {
+                return write(&mut w, &bad("malformed job id")).await;
+            }
+            let req = ExecReq::CookieImport {
+                content,
+                url,
+                domain,
             };
-            // The command runs to completion or deadline even if this client
-            // disconnects; its outcome is recorded either way.
-            let res = sup.run(&ticket.handle, &ticket.args, ticket.timeout).await;
-            let _ = tx.send(Msg::ExecEnd {
-                job: job_id,
-                cmd_id: ticket.cmd_id,
-                outcome: res.outcome,
-                exit_code: res.exit_code,
-                duration: res.duration,
-            });
-            let artifacts = ticket
-                .artifacts
-                .iter()
-                .filter(|p| p.exists())
-                .map(|p| p.to_string_lossy().into_owned())
-                .collect();
-            write(
-                &mut w,
-                &Response::ExecResult {
-                    command_id: ticket.cmd_id,
-                    outcome: res.outcome,
-                    exit_code: res.exit_code,
-                    stdout: res.stdout,
-                    stderr: res.stderr,
-                    truncated: res.truncated,
-                    duration_ms: res.duration.as_millis() as u64,
-                    artifacts,
-                },
-            )
-            .await
+            let resp = exec(&tx, &sup, owner, job_id, req, ms(timeout_ms)).await;
+            write(&mut w, &resp).await
         }
         Request::Close { job_id, .. } => {
             if !valid_job_id(&job_id) {
@@ -245,6 +225,58 @@ async fn handle_conn(
                 Err(_) => write(&mut w, &shutting_down()).await,
             }
         }
+    }
+}
+
+async fn exec(
+    tx: &mpsc::UnboundedSender<Msg>,
+    sup: &Arc<dyn Supervisor>,
+    owner: Owner,
+    job_id: String,
+    req: ExecReq,
+    timeout: Option<Duration>,
+) -> Response {
+    let (rtx, rrx) = oneshot::channel();
+    let _ = tx.send(Msg::ExecBegin {
+        owner,
+        job: job_id.clone(),
+        req,
+        timeout,
+        reply: rtx,
+    });
+    let ticket: ExecTicket = match rrx.await {
+        Ok(Ok(t)) => t,
+        Ok(Err(e)) => return Response::Error(e),
+        Err(_) => return shutting_down(),
+    };
+    // The command runs to completion or deadline even if this client
+    // disconnects; its outcome is recorded either way.
+    let res = sup.run(&ticket.handle, &ticket.args, ticket.timeout).await;
+    if let Some(p) = &ticket.secret_file {
+        sup.discard_secret(p);
+    }
+    let _ = tx.send(Msg::ExecEnd {
+        job: job_id,
+        cmd_id: ticket.cmd_id,
+        outcome: res.outcome,
+        exit_code: res.exit_code,
+        duration: res.duration,
+    });
+    let artifacts = ticket
+        .artifacts
+        .iter()
+        .filter(|p| p.exists())
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect();
+    Response::ExecResult {
+        command_id: ticket.cmd_id,
+        outcome: res.outcome,
+        exit_code: res.exit_code,
+        stdout: res.stdout,
+        stderr: res.stderr,
+        truncated: res.truncated,
+        duration_ms: res.duration.as_millis() as u64,
+        artifacts,
     }
 }
 

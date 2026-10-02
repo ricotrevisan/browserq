@@ -57,7 +57,7 @@ pub enum Msg {
     ExecBegin {
         owner: Owner,
         job: String,
-        args: Vec<String>,
+        req: ExecReq,
         timeout: Option<Duration>,
         reply: oneshot::Sender<Result<ExecTicket, ApiError>>,
     },
@@ -96,12 +96,25 @@ pub enum Msg {
     },
 }
 
+pub enum ExecReq {
+    /// Caller-supplied agent-browser arguments (allow-listed).
+    Passthrough(Vec<String>),
+    /// Cookie file content; staged 0600 for one `cookies set --curl` call.
+    CookieImport {
+        content: String,
+        url: Option<String>,
+        domain: Option<String>,
+    },
+}
+
 pub struct ExecTicket {
     pub cmd_id: i64,
     pub handle: JobHandle,
     pub args: Vec<String>,
     pub timeout: Duration,
     pub artifacts: Vec<PathBuf>,
+    /// Staged secret the caller must discard after the command, whatever its outcome.
+    pub secret_file: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -376,11 +389,11 @@ impl Scheduler {
             Msg::ExecBegin {
                 owner,
                 job,
-                args,
+                req,
                 timeout,
                 reply,
             } => {
-                let _ = reply.send(self.exec_begin(&owner, &job, &args, timeout));
+                let _ = reply.send(self.exec_begin(&owner, &job, req, timeout));
             }
             Msg::ExecEnd {
                 job,
@@ -735,7 +748,7 @@ impl Scheduler {
         &mut self,
         owner: &Owner,
         job: &str,
-        args: &[String],
+        req: ExecReq,
         timeout: Option<Duration>,
     ) -> Result<ExecTicket, ApiError> {
         let max_t = self.cfg.max_command_timeout;
@@ -763,19 +776,58 @@ impl Scheduler {
             ));
         }
         let handle = s.handle.clone().expect("active session has a handle");
-        let v = passthrough::validate(args, &handle.artifacts_dir)
-            .map_err(|e| ApiError::new(ErrorCode::Rejected, e))?;
+        let rejected = |e: String| ApiError::new(ErrorCode::Rejected, e);
+        let (v, secret_file) = match req {
+            ExecReq::Passthrough(args) => (
+                passthrough::validate(&args, &handle.artifacts_dir).map_err(rejected)?,
+                None,
+            ),
+            ExecReq::CookieImport {
+                content,
+                url,
+                domain,
+            } => {
+                passthrough::check_cookie_content(&content).map_err(rejected)?;
+                // Validate scope before anything touches disk.
+                passthrough::cookie_import_args(
+                    std::path::Path::new("/dev/null"),
+                    url.as_deref(),
+                    domain.as_deref(),
+                )
+                .map_err(rejected)?;
+                let staged = self
+                    .sup
+                    .stage_secret(&handle, content.as_bytes())
+                    .map_err(|e| ApiError::new(ErrorCode::Internal, e))?;
+                let args =
+                    passthrough::cookie_import_args(&staged, url.as_deref(), domain.as_deref())
+                        .map_err(rejected)?;
+                // Imported auth state cannot be carried into a fallback session.
+                let v = passthrough::Validated {
+                    args,
+                    verb: "cookies import".into(),
+                    class: Class::Mutating,
+                    artifacts: vec![],
+                };
+                (v, Some(staged))
+            }
+        };
         let timeout = timeout.unwrap_or(def_t).min(max_t);
-        let cmd_id = self
-            .store
-            .begin_command(
-                job,
-                &v.verb,
-                v.class.as_str(),
-                &self.instance,
-                v.class == Class::Mutating,
-            )
-            .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))?;
+        let cmd_id = match self.store.begin_command(
+            job,
+            &v.verb,
+            v.class.as_str(),
+            &self.instance,
+            v.class == Class::Mutating,
+        ) {
+            Ok(id) => id,
+            Err(e) => {
+                if let Some(p) = &secret_file {
+                    self.sup.discard_secret(p);
+                }
+                return Err(ApiError::new(ErrorCode::Internal, e.to_string()));
+            }
+        };
         let s = self.sessions.get_mut(job).unwrap();
         s.busy = Some((cmd_id, v.verb.clone()));
         s.commands += 1;
@@ -788,6 +840,7 @@ impl Scheduler {
             args: v.args,
             timeout,
             artifacts: v.artifacts,
+            secret_file,
         })
     }
 

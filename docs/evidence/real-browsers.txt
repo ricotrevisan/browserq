@@ -1,34 +1,34 @@
 # BROWSERQ_REAL_BROWSER_TESTS=1 cargo test --test real_browsers -- --nocapture --test-threads=1
-date: 2026-10-02T22:39:36Z
+date: 2026-10-02T23:27:05Z
 
 
-running 2 tests
-test real_chrome_and_lightpanda_sessions ... pre-existing agent-browser processes outside browserq: {(288286, "321508931")}
+running 3 tests
+test real_chrome_and_lightpanda_sessions ... pre-existing agent-browser processes outside browserq: {}
 $ browserq start --engine chrome --wait 30s
   exit=Some(0)
-  stdout: bq-5qhj1ywi6gf3
-  stderr: browserq: bq-5qhj1ywi6gf3 admitted (chrome)
-$ browserq exec bq-5qhj1ywi6gf3 -- open https://example.com/
+  stdout: bq-45pwlfzj80i9
+  stderr: browserq: bq-45pwlfzj80i9 admitted (chrome)
+$ browserq exec bq-45pwlfzj80i9 -- open https://example.com/
   exit=Some(0)
   stdout: ✓ Example Domain
             https://example.com/
   stderr: 
-$ browserq exec bq-5qhj1ywi6gf3 -- get title
+$ browserq exec bq-45pwlfzj80i9 -- get title
   exit=Some(0)
   stdout: Example Domain
   stderr: 
-$ browserq exec bq-5qhj1ywi6gf3 -- snapshot
+$ browserq exec bq-45pwlfzj80i9 -- snapshot
   exit=Some(0)
   stdout: - paragraph
             - StaticText "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes."
           - paragraph
             - StaticText "هذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى ت …
   stderr: 
-$ browserq exec bq-5qhj1ywi6gf3 -- eval document.querySelectorAll('a').length
+$ browserq exec bq-45pwlfzj80i9 -- eval document.querySelectorAll('a').length
   exit=Some(0)
   stdout: 1
   stderr: 
-$ browserq exec bq-5qhj1ywi6gf3 -- read
+$ browserq exec bq-45pwlfzj80i9 -- read
   exit=Some(0)
   stdout: This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.
           
@@ -36,23 +36,23 @@ $ browserq exec bq-5qhj1ywi6gf3 -- read
           
           该域名仅用于文档示 …
   stderr: 
-$ browserq exec bq-5qhj1ywi6gf3 -- --json get url
+$ browserq exec bq-45pwlfzj80i9 -- --json get url
   exit=Some(0)
   stdout: {"success":true,"data":{"lifecycle":{"effectiveLaunch":{"browserLaunched":true,"engine":"chrome","launchHash":5191646032043932939},"launched":false,"relaunchedBrowser":false,"restartedBackground":false,"restoreStatus":"not_configured","reused":true,"saveStatus":"not_attempted"},"url":"https://exampl …
   stderr: 
-chrome: 15 processes in job cgroup
-chrome: listeners ["127.0.0.1:45839"]
-$ browserq exec bq-5qhj1ywi6gf3 -- screenshot probe.png
+chrome: 14 processes in job cgroup
+chrome: listeners ["127.0.0.1:38997"]
+$ browserq exec bq-45pwlfzj80i9 -- screenshot probe.png
   exit=Some(0)
-  stdout: ✓ Screenshot saved to /tmp/bq-real-Hwghzo/state/artifacts/bq-5qhj1ywi6gf3/probe.png
-  stderr: browserq: artifact /tmp/bq-real-Hwghzo/state/artifacts/bq-5qhj1ywi6gf3/probe.png
-chrome: screenshot 62473 bytes at /tmp/bq-real-Hwghzo/state/artifacts/bq-5qhj1ywi6gf3/probe.png
+  stdout: ✓ Screenshot saved to /tmp/bq-real-gfUrJN/state/artifacts/bq-45pwlfzj80i9/probe.png
+  stderr: browserq: artifact /tmp/bq-real-gfUrJN/state/artifacts/bq-45pwlfzj80i9/probe.png
+chrome: screenshot 62473 bytes at /tmp/bq-real-gfUrJN/state/artifacts/bq-45pwlfzj80i9/probe.png
 $ browserq status --json
   exit=Some(0)
   stdout: {
-            "daemon_pid": 365633,
-            "instance_id": "201533c6ed76",
-            "cgroup_root": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/browserq-240a2880.scope",
+            "daemon_pid": 531047,
+            "instance_id": "03b13bb4ced9",
+            "cgroup_root": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/browserq-cb3bde6c.scope",
             "caller_uid": 1000,
             "caller_agent": "probe",
             "max_sessions": 2,
@@ -61,36 +61,36 @@ $ browserq status --json
             "max_queue": 4,
             "engine …
   stderr: 
-chrome: memory.current 270 MiB, tasks (threads) 150
-$ browserq close bq-5qhj1ywi6gf3
+chrome: memory.current 573 MiB, tasks (threads) 150
+$ browserq close bq-45pwlfzj80i9
   exit=Some(0)
-  stdout: bq-5qhj1ywi6gf3 closed (closed_by_owner)
+  stdout: bq-45pwlfzj80i9 closed (closed_by_owner)
   stderr: 
 $ browserq start --engine lightpanda --wait 30s
   exit=Some(0)
-  stdout: bq-upg0th8woevl
-  stderr: browserq: bq-upg0th8woevl admitted (lightpanda)
-$ browserq exec bq-upg0th8woevl -- open https://example.com/
+  stdout: bq-wzb8b2q5de95
+  stderr: browserq: bq-wzb8b2q5de95 admitted (lightpanda)
+$ browserq exec bq-wzb8b2q5de95 -- open https://example.com/
   exit=Some(0)
   stdout: ✓ Example Domain
             https://example.com/
   stderr: 
-$ browserq exec bq-upg0th8woevl -- get title
+$ browserq exec bq-wzb8b2q5de95 -- get title
   exit=Some(0)
   stdout: Example Domain
   stderr: 
-$ browserq exec bq-upg0th8woevl -- snapshot
+$ browserq exec bq-wzb8b2q5de95 -- snapshot
   exit=Some(0)
   stdout: - paragraph
             - StaticText "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes."
           - paragraph
             - StaticText "هذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى ت …
   stderr: 
-$ browserq exec bq-upg0th8woevl -- eval document.querySelectorAll('a').length
+$ browserq exec bq-wzb8b2q5de95 -- eval document.querySelectorAll('a').length
   exit=Some(0)
   stdout: 1
   stderr: 
-$ browserq exec bq-upg0th8woevl -- read
+$ browserq exec bq-wzb8b2q5de95 -- read
   exit=Some(0)
   stdout: This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.
           
@@ -98,23 +98,23 @@ $ browserq exec bq-upg0th8woevl -- read
           
           该域名仅用于文档示 …
   stderr: 
-$ browserq exec bq-upg0th8woevl -- --json get url
+$ browserq exec bq-wzb8b2q5de95 -- --json get url
   exit=Some(0)
   stdout: {"success":true,"data":{"lifecycle":{"effectiveLaunch":{"browserLaunched":true,"engine":"lightpanda","launchHash":15336399240718113534},"launched":false,"relaunchedBrowser":false,"restartedBackground":false,"restoreStatus":"not_configured","reused":true,"saveStatus":"not_attempted"},"url":"https://e …
   stderr: 
 lightpanda: 2 processes in job cgroup
-lightpanda: listeners ["127.0.0.1:39341"]
-$ browserq exec bq-upg0th8woevl -- screenshot probe.png
+lightpanda: listeners ["127.0.0.1:43557"]
+$ browserq exec bq-wzb8b2q5de95 -- screenshot probe.png
   exit=Some(0)
-  stdout: ✓ Screenshot saved to /tmp/bq-real-Hwghzo/state/artifacts/bq-upg0th8woevl/probe.png
-  stderr: browserq: artifact /tmp/bq-real-Hwghzo/state/artifacts/bq-upg0th8woevl/probe.png
-lightpanda: screenshot 59520 bytes at /tmp/bq-real-Hwghzo/state/artifacts/bq-upg0th8woevl/probe.png
+  stdout: ✓ Screenshot saved to /tmp/bq-real-gfUrJN/state/artifacts/bq-wzb8b2q5de95/probe.png
+  stderr: browserq: artifact /tmp/bq-real-gfUrJN/state/artifacts/bq-wzb8b2q5de95/probe.png
+lightpanda: screenshot 59520 bytes at /tmp/bq-real-gfUrJN/state/artifacts/bq-wzb8b2q5de95/probe.png
 $ browserq status --json
   exit=Some(0)
   stdout: {
-            "daemon_pid": 365633,
-            "instance_id": "201533c6ed76",
-            "cgroup_root": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/browserq-240a2880.scope",
+            "daemon_pid": 531047,
+            "instance_id": "03b13bb4ced9",
+            "cgroup_root": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/browserq-cb3bde6c.scope",
             "caller_uid": 1000,
             "caller_agent": "probe",
             "max_sessions": 2,
@@ -123,25 +123,25 @@ $ browserq status --json
             "max_queue": 4,
             "engine …
   stderr: 
-lightpanda: memory.current 9 MiB, tasks (threads) 24
-$ browserq close bq-upg0th8woevl
+lightpanda: memory.current 37 MiB, tasks (threads) 24
+$ browserq close bq-wzb8b2q5de95
   exit=Some(0)
-  stdout: bq-upg0th8woevl closed (closed_by_owner)
+  stdout: bq-wzb8b2q5de95 closed (closed_by_owner)
   stderr: 
 $ browserq start --engine chrome
   exit=Some(0)
-  stdout: bq-qliyqnbifxiv
-  stderr: browserq: bq-qliyqnbifxiv admitted (chrome)
+  stdout: bq-nsicuufzdj8k
+  stderr: browserq: bq-nsicuufzdj8k admitted (chrome)
 $ browserq start --engine lightpanda
   exit=Some(0)
-  stdout: bq-dkg6x7wuamvn
-  stderr: browserq: bq-dkg6x7wuamvn admitted (lightpanda)
-$ browserq exec bq-qliyqnbifxiv -- open https://example.com/
+  stdout: bq-p0z9es6liycr
+  stderr: browserq: bq-p0z9es6liycr admitted (lightpanda)
+$ browserq exec bq-nsicuufzdj8k -- open https://example.com/
   exit=Some(0)
   stdout: ✓ Example Domain
             https://example.com/
   stderr: 
-$ browserq exec bq-dkg6x7wuamvn -- open https://example.com/
+$ browserq exec bq-p0z9es6liycr -- open https://example.com/
   exit=Some(0)
   stdout: ✓ Example Domain
             https://example.com/
@@ -149,116 +149,284 @@ $ browserq exec bq-dkg6x7wuamvn -- open https://example.com/
 $ browserq start --engine lightpanda --wait 2s
   exit=Some(75)
   stdout: 
-  stderr: browserq: bq-02eoz2iraiwr queued at 1/1
-          browserq: bq-02eoz2iraiwr: not admitted
+  stderr: browserq: bq-rzq6g4wbk6k5 queued at 1/1
+          browserq: bq-rzq6g4wbk6k5: not admitted
           browserq: QueueTimeout: no capacity within the queue wait; entry removed
-$ browserq close bq-qliyqnbifxiv
+$ browserq close bq-nsicuufzdj8k
   exit=Some(0)
-  stdout: bq-qliyqnbifxiv closed (closed_by_owner)
+  stdout: bq-nsicuufzdj8k closed (closed_by_owner)
   stderr: 
-$ browserq fallback bq-dkg6x7wuamvn --wait 30s
+$ browserq fallback bq-p0z9es6liycr --wait 30s
   exit=Some(0)
-  stdout: bq-lb6h7a6r8v7x
-  stderr: browserq: bq-lb6h7a6r8v7x admitted (chrome)
-$ browserq exec bq-lb6h7a6r8v7x -- open https://example.com/
+  stdout: bq-q2zzk37e1osa
+  stderr: browserq: bq-q2zzk37e1osa admitted (chrome)
+$ browserq exec bq-q2zzk37e1osa -- open https://example.com/
   exit=Some(0)
   stdout: ✓ Example Domain
             https://example.com/
   stderr: 
-$ browserq exec bq-lb6h7a6r8v7x -- get title
+$ browserq exec bq-q2zzk37e1osa -- get title
   exit=Some(0)
   stdout: Example Domain
   stderr: 
-$ browserq close bq-lb6h7a6r8v7x
+$ browserq close bq-q2zzk37e1osa
   exit=Some(0)
-  stdout: bq-lb6h7a6r8v7x closed (closed_by_owner)
+  stdout: bq-q2zzk37e1osa closed (closed_by_owner)
   stderr: 
-agent-browser processes outside browserq after probes: {(288286, "321508931")}
+agent-browser processes outside browserq after probes: {}
 pre-existing processes no longer present: []
 --- daemon log ---
-2026-10-02T22:39:42.695966Z  INFO browserq::daemon: browserq daemon starting cgroup_root=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/browserq-240a2880.scope controllers=["memory", "pids"] lightpanda=true max_sessions=2 max_queue=4 memory_guard=MemoryGuardConfig { min_mem_available_mib: None, max_psi_some_avg10: None }
-2026-10-02T22:39:42.698744Z  INFO browserq::daemon: reconciliation complete instance=201533c6ed76 closed=0 quarantined=0 commands_outcome_unknown=0 orphans=0
-2026-10-02T22:39:42.698852Z  INFO browserq::daemon: listening socket=/tmp/bq-real-Hwghzo/run/browserq.sock
-2026-10-02T22:39:42.775333Z  INFO browserq::scheduler: queued job=bq-5qhj1ywi6gf3 agent=probe engine="chrome" seq=1
-2026-10-02T22:39:42.775790Z  INFO browserq::scheduler: admitted job=bq-5qhj1ywi6gf3 engine="chrome"
-2026-10-02T22:39:42.778828Z  INFO browserq::scheduler: command start job=bq-5qhj1ywi6gf3 cmd=1 verb=open class="read_only"
-2026-10-02T22:39:43.389889Z  INFO browserq::scheduler: command end job=bq-5qhj1ywi6gf3 cmd=1 outcome="succeeded" exit_code=Some(0) ms=583
-2026-10-02T22:39:43.397062Z  INFO browserq::scheduler: command start job=bq-5qhj1ywi6gf3 cmd=2 verb=get title class="read_only"
-2026-10-02T22:39:43.403981Z  INFO browserq::scheduler: command end job=bq-5qhj1ywi6gf3 cmd=2 outcome="succeeded" exit_code=Some(0) ms=6
-2026-10-02T22:39:43.407221Z  INFO browserq::scheduler: command start job=bq-5qhj1ywi6gf3 cmd=3 verb=snapshot class="read_only"
-2026-10-02T22:39:43.432092Z  INFO browserq::scheduler: command end job=bq-5qhj1ywi6gf3 cmd=3 outcome="succeeded" exit_code=Some(0) ms=24
-2026-10-02T22:39:43.436741Z  INFO browserq::scheduler: command start job=bq-5qhj1ywi6gf3 cmd=4 verb=eval class="mutating"
-2026-10-02T22:39:43.442015Z  INFO browserq::scheduler: command end job=bq-5qhj1ywi6gf3 cmd=4 outcome="succeeded" exit_code=Some(0) ms=4
-2026-10-02T22:39:43.445938Z  INFO browserq::scheduler: command start job=bq-5qhj1ywi6gf3 cmd=5 verb=read class="read_only"
-2026-10-02T22:39:43.454299Z  INFO browserq::scheduler: command end job=bq-5qhj1ywi6gf3 cmd=5 outcome="succeeded" exit_code=Some(0) ms=7
-2026-10-02T22:39:43.458188Z  INFO browserq::scheduler: command start job=bq-5qhj1ywi6gf3 cmd=6 verb=get url class="read_only"
-2026-10-02T22:39:43.467974Z  INFO browserq::scheduler: command end job=bq-5qhj1ywi6gf3 cmd=6 outcome="succeeded" exit_code=Some(0) ms=8
-2026-10-02T22:39:43.534220Z  INFO browserq::scheduler: command start job=bq-5qhj1ywi6gf3 cmd=7 verb=screenshot class="read_only"
-2026-10-02T22:39:43.607972Z  INFO browserq::scheduler: command end job=bq-5qhj1ywi6gf3 cmd=7 outcome="succeeded" exit_code=Some(0) ms=73
-2026-10-02T22:39:43.623187Z  INFO browserq::scheduler: closing job=bq-5qhj1ywi6gf3 reason=closed_by_owner
-2026-10-02T22:39:43.778031Z  INFO browserq::scheduler: released (verified) job=bq-5qhj1ywi6gf3 reason=closed_by_owner
-2026-10-02T22:39:43.782460Z  INFO browserq::scheduler: queued job=bq-upg0th8woevl agent=probe engine="lightpanda" seq=2
-2026-10-02T22:39:43.782893Z  INFO browserq::scheduler: admitted job=bq-upg0th8woevl engine="lightpanda"
-2026-10-02T22:39:43.786222Z  INFO browserq::scheduler: command start job=bq-upg0th8woevl cmd=8 verb=open class="read_only"
-2026-10-02T22:39:44.095916Z  INFO browserq::scheduler: command end job=bq-upg0th8woevl cmd=8 outcome="succeeded" exit_code=Some(0) ms=281
-2026-10-02T22:39:44.098894Z  INFO browserq::scheduler: command start job=bq-upg0th8woevl cmd=9 verb=get title class="read_only"
-2026-10-02T22:39:44.103560Z  INFO browserq::scheduler: command end job=bq-upg0th8woevl cmd=9 outcome="succeeded" exit_code=Some(0) ms=4
-2026-10-02T22:39:44.106330Z  INFO browserq::scheduler: command start job=bq-upg0th8woevl cmd=10 verb=snapshot class="read_only"
-2026-10-02T22:39:44.110963Z  INFO browserq::scheduler: command end job=bq-upg0th8woevl cmd=10 outcome="succeeded" exit_code=Some(0) ms=4
-2026-10-02T22:39:44.114383Z  INFO browserq::scheduler: command start job=bq-upg0th8woevl cmd=11 verb=eval class="mutating"
-2026-10-02T22:39:44.118396Z  INFO browserq::scheduler: command end job=bq-upg0th8woevl cmd=11 outcome="succeeded" exit_code=Some(0) ms=3
-2026-10-02T22:39:44.121333Z  INFO browserq::scheduler: command start job=bq-upg0th8woevl cmd=12 verb=read class="read_only"
-2026-10-02T22:39:44.125258Z  INFO browserq::scheduler: command end job=bq-upg0th8woevl cmd=12 outcome="succeeded" exit_code=Some(0) ms=3
-2026-10-02T22:39:44.128326Z  INFO browserq::scheduler: command start job=bq-upg0th8woevl cmd=13 verb=get url class="read_only"
-2026-10-02T22:39:44.131571Z  INFO browserq::scheduler: command end job=bq-upg0th8woevl cmd=13 outcome="succeeded" exit_code=Some(0) ms=2
-2026-10-02T22:39:44.184513Z  INFO browserq::scheduler: command start job=bq-upg0th8woevl cmd=14 verb=screenshot class="read_only"
-2026-10-02T22:39:44.225034Z  INFO browserq::scheduler: command end job=bq-upg0th8woevl cmd=14 outcome="succeeded" exit_code=Some(0) ms=40
-2026-10-02T22:39:44.231469Z  INFO browserq::scheduler: closing job=bq-upg0th8woevl reason=closed_by_owner
-2026-10-02T22:39:44.297469Z  INFO browserq::scheduler: released (verified) job=bq-upg0th8woevl reason=closed_by_owner
-2026-10-02T22:39:44.301802Z  INFO browserq::scheduler: queued job=bq-qliyqnbifxiv agent=probe engine="chrome" seq=3
-2026-10-02T22:39:44.302185Z  INFO browserq::scheduler: admitted job=bq-qliyqnbifxiv engine="chrome"
-2026-10-02T22:39:44.305802Z  INFO browserq::scheduler: queued job=bq-dkg6x7wuamvn agent=probe engine="lightpanda" seq=4
-2026-10-02T22:39:44.306144Z  INFO browserq::scheduler: admitted job=bq-dkg6x7wuamvn engine="lightpanda"
-2026-10-02T22:39:44.309424Z  INFO browserq::scheduler: command start job=bq-qliyqnbifxiv cmd=15 verb=open class="read_only"
-2026-10-02T22:39:44.886168Z  INFO browserq::scheduler: command end job=bq-qliyqnbifxiv cmd=15 outcome="succeeded" exit_code=Some(0) ms=553
-2026-10-02T22:39:44.894868Z  INFO browserq::scheduler: command start job=bq-dkg6x7wuamvn cmd=16 verb=open class="read_only"
-2026-10-02T22:39:45.175379Z  INFO browserq::scheduler: command end job=bq-dkg6x7wuamvn cmd=16 outcome="succeeded" exit_code=Some(0) ms=250
-2026-10-02T22:39:45.181171Z  INFO browserq::scheduler: queued job=bq-02eoz2iraiwr agent=probe engine="lightpanda" seq=5
-2026-10-02T22:39:47.229983Z  INFO browserq::scheduler: left queue job=bq-02eoz2iraiwr reason=queue_timeout
-2026-10-02T22:39:47.233927Z  INFO browserq::scheduler: closing job=bq-qliyqnbifxiv reason=closed_by_owner
-2026-10-02T22:39:47.385706Z  INFO browserq::scheduler: released (verified) job=bq-qliyqnbifxiv reason=closed_by_owner
-2026-10-02T22:39:47.389890Z  INFO browserq::scheduler: closing job=bq-dkg6x7wuamvn reason=fallback_to_chrome
-2026-10-02T22:39:47.445362Z  INFO browserq::scheduler: released (verified) job=bq-dkg6x7wuamvn reason=fallback_to_chrome
-2026-10-02T22:39:47.445614Z  INFO browserq::scheduler: queued job=bq-lb6h7a6r8v7x agent=probe engine="chrome" seq=6
-2026-10-02T22:39:47.446067Z  INFO browserq::scheduler: admitted job=bq-lb6h7a6r8v7x engine="chrome"
-2026-10-02T22:39:47.450782Z  INFO browserq::scheduler: command start job=bq-lb6h7a6r8v7x cmd=17 verb=open class="read_only"
-2026-10-02T22:39:48.067227Z  INFO browserq::scheduler: command end job=bq-lb6h7a6r8v7x cmd=17 outcome="succeeded" exit_code=Some(0) ms=583
-2026-10-02T22:39:48.071551Z  INFO browserq::scheduler: command start job=bq-lb6h7a6r8v7x cmd=18 verb=get title class="read_only"
-2026-10-02T22:39:48.080100Z  INFO browserq::scheduler: command end job=bq-lb6h7a6r8v7x cmd=18 outcome="succeeded" exit_code=Some(0) ms=8
-2026-10-02T22:39:48.084275Z  INFO browserq::scheduler: closing job=bq-lb6h7a6r8v7x reason=closed_by_owner
-2026-10-02T22:39:48.215685Z  INFO browserq::scheduler: released (verified) job=bq-lb6h7a6r8v7x reason=closed_by_owner
-2026-10-02T22:39:48.219329Z  INFO browserq::scheduler: shutdown: cancelling queue and closing active sessions
-2026-10-02T22:39:48.219519Z  INFO browserq::daemon: stopped
+2026-10-02T23:27:13.369911Z  INFO browserq::daemon: browserq daemon starting cgroup_root=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/browserq-cb3bde6c.scope controllers=["memory", "pids"] lightpanda=true max_sessions=2 max_queue=4 memory_guard=MemoryGuardConfig { min_mem_available_mib: None, max_psi_some_avg10: None }
+2026-10-02T23:27:13.372467Z  INFO browserq::daemon: reconciliation complete instance=03b13bb4ced9 closed=0 quarantined=0 commands_outcome_unknown=0 orphans=0
+2026-10-02T23:27:13.372638Z  INFO browserq::daemon: listening socket=/tmp/bq-real-gfUrJN/run/browserq.sock
+2026-10-02T23:27:13.395759Z  INFO browserq::scheduler: queued job=bq-45pwlfzj80i9 agent=probe engine="chrome" seq=1
+2026-10-02T23:27:13.396276Z  INFO browserq::scheduler: admitted job=bq-45pwlfzj80i9 engine="chrome"
+2026-10-02T23:27:13.400277Z  INFO browserq::scheduler: command start job=bq-45pwlfzj80i9 cmd=1 verb=open class="read_only"
+2026-10-02T23:27:14.942615Z  INFO browserq::scheduler: command end job=bq-45pwlfzj80i9 cmd=1 outcome="succeeded" exit_code=Some(0) ms=1532
+2026-10-02T23:27:14.946348Z  INFO browserq::scheduler: command start job=bq-45pwlfzj80i9 cmd=2 verb=get title class="read_only"
+2026-10-02T23:27:14.957155Z  INFO browserq::scheduler: command end job=bq-45pwlfzj80i9 cmd=2 outcome="succeeded" exit_code=Some(0) ms=10
+2026-10-02T23:27:14.962066Z  INFO browserq::scheduler: command start job=bq-45pwlfzj80i9 cmd=3 verb=snapshot class="read_only"
+2026-10-02T23:27:15.013696Z  INFO browserq::scheduler: command end job=bq-45pwlfzj80i9 cmd=3 outcome="succeeded" exit_code=Some(0) ms=51
+2026-10-02T23:27:15.018157Z  INFO browserq::scheduler: command start job=bq-45pwlfzj80i9 cmd=4 verb=eval class="mutating"
+2026-10-02T23:27:15.061143Z  INFO browserq::scheduler: command end job=bq-45pwlfzj80i9 cmd=4 outcome="succeeded" exit_code=Some(0) ms=42
+2026-10-02T23:27:15.071955Z  INFO browserq::scheduler: command start job=bq-45pwlfzj80i9 cmd=5 verb=read class="read_only"
+2026-10-02T23:27:15.081267Z  INFO browserq::scheduler: command end job=bq-45pwlfzj80i9 cmd=5 outcome="succeeded" exit_code=Some(0) ms=8
+2026-10-02T23:27:15.086223Z  INFO browserq::scheduler: command start job=bq-45pwlfzj80i9 cmd=6 verb=get url class="read_only"
+2026-10-02T23:27:15.096689Z  INFO browserq::scheduler: command end job=bq-45pwlfzj80i9 cmd=6 outcome="succeeded" exit_code=Some(0) ms=10
+2026-10-02T23:27:15.304114Z  INFO browserq::scheduler: command start job=bq-45pwlfzj80i9 cmd=7 verb=screenshot class="read_only"
+2026-10-02T23:27:15.432712Z  INFO browserq::scheduler: command end job=bq-45pwlfzj80i9 cmd=7 outcome="succeeded" exit_code=Some(0) ms=127
+2026-10-02T23:27:15.441777Z  INFO browserq::scheduler: closing job=bq-45pwlfzj80i9 reason=closed_by_owner
+2026-10-02T23:27:15.659267Z  INFO browserq::scheduler: released (verified) job=bq-45pwlfzj80i9 reason=closed_by_owner
+2026-10-02T23:27:15.676350Z  INFO browserq::scheduler: queued job=bq-wzb8b2q5de95 agent=probe engine="lightpanda" seq=2
+2026-10-02T23:27:15.676889Z  INFO browserq::scheduler: admitted job=bq-wzb8b2q5de95 engine="lightpanda"
+2026-10-02T23:27:15.692929Z  INFO browserq::scheduler: command start job=bq-wzb8b2q5de95 cmd=8 verb=open class="read_only"
+2026-10-02T23:27:16.168287Z  INFO browserq::scheduler: command end job=bq-wzb8b2q5de95 cmd=8 outcome="succeeded" exit_code=Some(0) ms=442
+2026-10-02T23:27:16.176197Z  INFO browserq::scheduler: command start job=bq-wzb8b2q5de95 cmd=9 verb=get title class="read_only"
+2026-10-02T23:27:16.181492Z  INFO browserq::scheduler: command end job=bq-wzb8b2q5de95 cmd=9 outcome="succeeded" exit_code=Some(0) ms=4
+2026-10-02T23:27:16.189801Z  INFO browserq::scheduler: command start job=bq-wzb8b2q5de95 cmd=10 verb=snapshot class="read_only"
+2026-10-02T23:27:16.204681Z  INFO browserq::scheduler: command end job=bq-wzb8b2q5de95 cmd=10 outcome="succeeded" exit_code=Some(0) ms=14
+2026-10-02T23:27:16.210172Z  INFO browserq::scheduler: command start job=bq-wzb8b2q5de95 cmd=11 verb=eval class="mutating"
+2026-10-02T23:27:16.218847Z  INFO browserq::scheduler: command end job=bq-wzb8b2q5de95 cmd=11 outcome="succeeded" exit_code=Some(0) ms=8
+2026-10-02T23:27:16.235312Z  INFO browserq::scheduler: command start job=bq-wzb8b2q5de95 cmd=12 verb=read class="read_only"
+2026-10-02T23:27:16.242467Z  INFO browserq::scheduler: command end job=bq-wzb8b2q5de95 cmd=12 outcome="succeeded" exit_code=Some(0) ms=6
+2026-10-02T23:27:16.248492Z  INFO browserq::scheduler: command start job=bq-wzb8b2q5de95 cmd=13 verb=get url class="read_only"
+2026-10-02T23:27:16.255688Z  INFO browserq::scheduler: command end job=bq-wzb8b2q5de95 cmd=13 outcome="succeeded" exit_code=Some(0) ms=6
+2026-10-02T23:27:16.350749Z  INFO browserq::scheduler: command start job=bq-wzb8b2q5de95 cmd=14 verb=screenshot class="read_only"
+2026-10-02T23:27:16.456038Z  INFO browserq::scheduler: command end job=bq-wzb8b2q5de95 cmd=14 outcome="succeeded" exit_code=Some(0) ms=104
+2026-10-02T23:27:16.466172Z  INFO browserq::scheduler: closing job=bq-wzb8b2q5de95 reason=closed_by_owner
+2026-10-02T23:27:16.521707Z  INFO browserq::scheduler: released (verified) job=bq-wzb8b2q5de95 reason=closed_by_owner
+2026-10-02T23:27:16.531469Z  INFO browserq::scheduler: queued job=bq-nsicuufzdj8k agent=probe engine="chrome" seq=3
+2026-10-02T23:27:16.532143Z  INFO browserq::scheduler: admitted job=bq-nsicuufzdj8k engine="chrome"
+2026-10-02T23:27:16.540778Z  INFO browserq::scheduler: queued job=bq-p0z9es6liycr agent=probe engine="lightpanda" seq=4
+2026-10-02T23:27:16.541696Z  INFO browserq::scheduler: admitted job=bq-p0z9es6liycr engine="lightpanda"
+2026-10-02T23:27:16.549828Z  INFO browserq::scheduler: command start job=bq-nsicuufzdj8k cmd=15 verb=open class="read_only"
+2026-10-02T23:27:17.595993Z  INFO browserq::scheduler: command end job=bq-nsicuufzdj8k cmd=15 outcome="succeeded" exit_code=Some(0) ms=1001
+2026-10-02T23:27:17.605241Z  INFO browserq::scheduler: command start job=bq-p0z9es6liycr cmd=16 verb=open class="read_only"
+2026-10-02T23:27:17.946328Z  INFO browserq::scheduler: command end job=bq-p0z9es6liycr cmd=16 outcome="succeeded" exit_code=Some(0) ms=305
+2026-10-02T23:27:17.957566Z  INFO browserq::scheduler: queued job=bq-rzq6g4wbk6k5 agent=probe engine="lightpanda" seq=5
+2026-10-02T23:27:20.040251Z  INFO browserq::scheduler: left queue job=bq-rzq6g4wbk6k5 reason=queue_timeout
+2026-10-02T23:27:20.048998Z  INFO browserq::scheduler: closing job=bq-nsicuufzdj8k reason=closed_by_owner
+2026-10-02T23:27:20.257637Z  INFO browserq::scheduler: released (verified) job=bq-nsicuufzdj8k reason=closed_by_owner
+2026-10-02T23:27:20.266127Z  INFO browserq::scheduler: closing job=bq-p0z9es6liycr reason=fallback_to_chrome
+2026-10-02T23:27:20.321579Z  INFO browserq::scheduler: released (verified) job=bq-p0z9es6liycr reason=fallback_to_chrome
+2026-10-02T23:27:20.321807Z  INFO browserq::scheduler: queued job=bq-q2zzk37e1osa agent=probe engine="chrome" seq=6
+2026-10-02T23:27:20.322349Z  INFO browserq::scheduler: admitted job=bq-q2zzk37e1osa engine="chrome"
+2026-10-02T23:27:20.326900Z  INFO browserq::scheduler: command start job=bq-q2zzk37e1osa cmd=17 verb=open class="read_only"
+2026-10-02T23:27:21.261969Z  INFO browserq::scheduler: command end job=bq-q2zzk37e1osa cmd=17 outcome="succeeded" exit_code=Some(0) ms=902
+2026-10-02T23:27:21.270449Z  INFO browserq::scheduler: command start job=bq-q2zzk37e1osa cmd=18 verb=get title class="read_only"
+2026-10-02T23:27:21.279115Z  INFO browserq::scheduler: command end job=bq-q2zzk37e1osa cmd=18 outcome="succeeded" exit_code=Some(0) ms=8
+2026-10-02T23:27:21.287406Z  INFO browserq::scheduler: closing job=bq-q2zzk37e1osa reason=closed_by_owner
+2026-10-02T23:27:21.470150Z  INFO browserq::scheduler: released (verified) job=bq-q2zzk37e1osa reason=closed_by_owner
+2026-10-02T23:27:21.480641Z  INFO browserq::scheduler: shutdown: cancelling queue and closing active sessions
+2026-10-02T23:27:21.480977Z  INFO browserq::daemon: stopped
+
+ok
+test real_cookie_import_reaches_the_server_and_dies_with_the_session ... $ browserq start --engine chrome --wait 30s
+  exit=Some(0)
+  stdout: bq-bsmetri0yhyb
+  stderr: browserq: bq-bsmetri0yhyb admitted (chrome)
+$ browserq cookies import bq-bsmetri0yhyb /tmp/bq-real-MDt2Hu/cookies.txt --domain 127.0.0.1
+  exit=Some(0)
+  stdout: ✓ Done
+  stderr: 
+$ browserq exec bq-bsmetri0yhyb -- open http://127.0.0.1:34723/
+  exit=Some(0)
+  stdout: ✓ 
+            http://127.0.0.1:34723/
+  stderr: 
+$ browserq exec bq-bsmetri0yhyb -- get text #c
+  exit=Some(0)
+  stdout: COOKIE[sid=REALSECRET42; pref=dark]
+  stderr: 
+$ browserq cookies clear bq-bsmetri0yhyb
+  exit=Some(0)
+  stdout: ✓ Cookies cleared
+  stderr: 
+$ browserq exec bq-bsmetri0yhyb -- reload
+  exit=Some(0)
+  stdout: http://127.0.0.1:34723/
+  stderr: 
+$ browserq exec bq-bsmetri0yhyb -- get text #c
+  exit=Some(0)
+  stdout: COOKIE[]
+  stderr: 
+$ browserq cookies import bq-bsmetri0yhyb /tmp/bq-real-MDt2Hu/cookies.txt --url http://127.0.0.1:34723/
+  exit=Some(0)
+  stdout: ✓ Done
+  stderr: 
+$ browserq close bq-bsmetri0yhyb
+  exit=Some(0)
+  stdout: bq-bsmetri0yhyb closed (closed_by_owner)
+  stderr: 
+$ browserq start --engine chrome --wait 30s
+  exit=Some(0)
+  stdout: bq-bgv1dxpm1frl
+  stderr: browserq: bq-bgv1dxpm1frl admitted (chrome)
+$ browserq exec bq-bgv1dxpm1frl -- open http://127.0.0.1:34723/
+  exit=Some(0)
+  stdout: ✓ 
+            http://127.0.0.1:34723/
+  stderr: 
+$ browserq exec bq-bgv1dxpm1frl -- get text #c
+  exit=Some(0)
+  stdout: COOKIE[]
+  stderr: 
+$ browserq close bq-bgv1dxpm1frl
+  exit=Some(0)
+  stdout: bq-bgv1dxpm1frl closed (closed_by_owner)
+  stderr: 
+$ browserq start --engine lightpanda --wait 30s
+  exit=Some(0)
+  stdout: bq-ud0wca5meg3g
+  stderr: browserq: bq-ud0wca5meg3g admitted (lightpanda)
+$ browserq cookies import bq-ud0wca5meg3g /tmp/bq-real-MDt2Hu/cookies.txt --domain 127.0.0.1
+  exit=Some(0)
+  stdout: ✓ Done
+  stderr: 
+$ browserq exec bq-ud0wca5meg3g -- open http://127.0.0.1:34723/
+  exit=Some(0)
+  stdout: ✓ 
+            http://127.0.0.1:34723/
+  stderr: 
+$ browserq exec bq-ud0wca5meg3g -- get text #c
+  exit=Some(0)
+  stdout: COOKIE[sid=REALSECRET42; pref=dark]
+  stderr: 
+$ browserq cookies clear bq-ud0wca5meg3g
+  exit=Some(0)
+  stdout: ✓ Cookies cleared
+  stderr: 
+$ browserq exec bq-ud0wca5meg3g -- reload
+  exit=Some(0)
+  stdout: http://127.0.0.1:34723/
+  stderr: 
+$ browserq exec bq-ud0wca5meg3g -- get text #c
+  exit=Some(0)
+  stdout: COOKIE[]
+  stderr: 
+$ browserq cookies import bq-ud0wca5meg3g /tmp/bq-real-MDt2Hu/cookies.txt --url http://127.0.0.1:34723/
+  exit=Some(0)
+  stdout: ✓ Done
+  stderr: 
+$ browserq close bq-ud0wca5meg3g
+  exit=Some(0)
+  stdout: bq-ud0wca5meg3g closed (closed_by_owner)
+  stderr: 
+$ browserq start --engine lightpanda --wait 30s
+  exit=Some(0)
+  stdout: bq-g254u777bhoq
+  stderr: browserq: bq-g254u777bhoq admitted (lightpanda)
+$ browserq exec bq-g254u777bhoq -- open http://127.0.0.1:34723/
+  exit=Some(0)
+  stdout: ✓ 
+            http://127.0.0.1:34723/
+  stderr: 
+$ browserq exec bq-g254u777bhoq -- get text #c
+  exit=Some(0)
+  stdout: COOKIE[]
+  stderr: 
+$ browserq close bq-g254u777bhoq
+  exit=Some(0)
+  stdout: bq-g254u777bhoq closed (closed_by_owner)
+  stderr: 
+--- daemon log ---
+2026-10-02T23:27:27.879932Z  INFO browserq::daemon: browserq daemon starting cgroup_root=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/browserq-0b3c76f1.scope controllers=["memory", "pids"] lightpanda=true max_sessions=2 max_queue=4 memory_guard=MemoryGuardConfig { min_mem_available_mib: None, max_psi_some_avg10: None }
+2026-10-02T23:27:27.883785Z  INFO browserq::daemon: reconciliation complete instance=7c649f5f55f0 closed=0 quarantined=0 commands_outcome_unknown=0 orphans=0
+2026-10-02T23:27:27.883963Z  INFO browserq::daemon: listening socket=/tmp/bq-real-MDt2Hu/run/browserq.sock
+2026-10-02T23:27:27.955225Z  INFO browserq::scheduler: queued job=bq-bsmetri0yhyb agent=probe engine="chrome" seq=1
+2026-10-02T23:27:27.955794Z  INFO browserq::scheduler: admitted job=bq-bsmetri0yhyb engine="chrome"
+2026-10-02T23:27:27.963930Z  INFO browserq::scheduler: command start job=bq-bsmetri0yhyb cmd=1 verb=cookies import class="mutating"
+2026-10-02T23:27:28.706378Z  INFO browserq::scheduler: command end job=bq-bsmetri0yhyb cmd=1 outcome="succeeded" exit_code=Some(0) ms=702
+2026-10-02T23:27:28.711042Z  INFO browserq::scheduler: command start job=bq-bsmetri0yhyb cmd=2 verb=open class="read_only"
+2026-10-02T23:27:28.816634Z  INFO browserq::scheduler: command end job=bq-bsmetri0yhyb cmd=2 outcome="succeeded" exit_code=Some(0) ms=105
+2026-10-02T23:27:28.826362Z  INFO browserq::scheduler: command start job=bq-bsmetri0yhyb cmd=3 verb=get text class="read_only"
+2026-10-02T23:27:28.892979Z  INFO browserq::scheduler: command end job=bq-bsmetri0yhyb cmd=3 outcome="succeeded" exit_code=Some(0) ms=65
+2026-10-02T23:27:28.913849Z  INFO browserq::scheduler: command start job=bq-bsmetri0yhyb cmd=4 verb=cookies clear class="read_only"
+2026-10-02T23:27:28.943604Z  INFO browserq::scheduler: command end job=bq-bsmetri0yhyb cmd=4 outcome="succeeded" exit_code=Some(0) ms=28
+2026-10-02T23:27:28.955581Z  INFO browserq::scheduler: command start job=bq-bsmetri0yhyb cmd=5 verb=reload class="mutating"
+2026-10-02T23:27:29.022298Z  INFO browserq::scheduler: command end job=bq-bsmetri0yhyb cmd=5 outcome="succeeded" exit_code=Some(0) ms=66
+2026-10-02T23:27:29.028146Z  INFO browserq::scheduler: command start job=bq-bsmetri0yhyb cmd=6 verb=get text class="read_only"
+2026-10-02T23:27:29.069365Z  INFO browserq::scheduler: command end job=bq-bsmetri0yhyb cmd=6 outcome="succeeded" exit_code=Some(0) ms=40
+2026-10-02T23:27:29.102344Z  INFO browserq::scheduler: command start job=bq-bsmetri0yhyb cmd=7 verb=cookies import class="mutating"
+2026-10-02T23:27:29.170398Z  INFO browserq::scheduler: command end job=bq-bsmetri0yhyb cmd=7 outcome="succeeded" exit_code=Some(0) ms=67
+2026-10-02T23:27:29.179873Z  INFO browserq::scheduler: closing job=bq-bsmetri0yhyb reason=closed_by_owner
+2026-10-02T23:27:29.407386Z  INFO browserq::scheduler: released (verified) job=bq-bsmetri0yhyb reason=closed_by_owner
+2026-10-02T23:27:29.414680Z  INFO browserq::scheduler: queued job=bq-bgv1dxpm1frl agent=probe engine="chrome" seq=2
+2026-10-02T23:27:29.415144Z  INFO browserq::scheduler: admitted job=bq-bgv1dxpm1frl engine="chrome"
+2026-10-02T23:27:29.420947Z  INFO browserq::scheduler: command start job=bq-bgv1dxpm1frl cmd=8 verb=open class="read_only"
+2026-10-02T23:27:30.306454Z  INFO browserq::scheduler: command end job=bq-bgv1dxpm1frl cmd=8 outcome="succeeded" exit_code=Some(0) ms=835
+2026-10-02T23:27:30.317337Z  INFO browserq::scheduler: command start job=bq-bgv1dxpm1frl cmd=9 verb=get text class="read_only"
+2026-10-02T23:27:30.333368Z  INFO browserq::scheduler: command end job=bq-bgv1dxpm1frl cmd=9 outcome="succeeded" exit_code=Some(0) ms=15
+2026-10-02T23:27:30.337829Z  INFO browserq::scheduler: closing job=bq-bgv1dxpm1frl reason=closed_by_owner
+2026-10-02T23:27:30.476235Z  INFO browserq::scheduler: released (verified) job=bq-bgv1dxpm1frl reason=closed_by_owner
+2026-10-02T23:27:30.482078Z  INFO browserq::scheduler: queued job=bq-ud0wca5meg3g agent=probe engine="lightpanda" seq=3
+2026-10-02T23:27:30.482575Z  INFO browserq::scheduler: admitted job=bq-ud0wca5meg3g engine="lightpanda"
+2026-10-02T23:27:30.487573Z  INFO browserq::scheduler: command start job=bq-ud0wca5meg3g cmd=10 verb=cookies import class="mutating"
+2026-10-02T23:27:30.778231Z  INFO browserq::scheduler: command end job=bq-ud0wca5meg3g cmd=10 outcome="succeeded" exit_code=Some(0) ms=255
+2026-10-02T23:27:30.785780Z  INFO browserq::scheduler: command start job=bq-ud0wca5meg3g cmd=11 verb=open class="read_only"
+2026-10-02T23:27:30.797015Z  INFO browserq::scheduler: command end job=bq-ud0wca5meg3g cmd=11 outcome="succeeded" exit_code=Some(0) ms=10
+2026-10-02T23:27:30.804724Z  INFO browserq::scheduler: command start job=bq-ud0wca5meg3g cmd=12 verb=get text class="read_only"
+2026-10-02T23:27:30.810960Z  INFO browserq::scheduler: command end job=bq-ud0wca5meg3g cmd=12 outcome="succeeded" exit_code=Some(0) ms=5
+2026-10-02T23:27:30.815055Z  INFO browserq::scheduler: command start job=bq-ud0wca5meg3g cmd=13 verb=cookies clear class="read_only"
+2026-10-02T23:27:30.821370Z  INFO browserq::scheduler: command end job=bq-ud0wca5meg3g cmd=13 outcome="succeeded" exit_code=Some(0) ms=6
+2026-10-02T23:27:30.827403Z  INFO browserq::scheduler: command start job=bq-ud0wca5meg3g cmd=14 verb=reload class="mutating"
+2026-10-02T23:27:30.837813Z  INFO browserq::scheduler: command end job=bq-ud0wca5meg3g cmd=14 outcome="succeeded" exit_code=Some(0) ms=10
+2026-10-02T23:27:30.843333Z  INFO browserq::scheduler: command start job=bq-ud0wca5meg3g cmd=15 verb=get text class="read_only"
+2026-10-02T23:27:30.849656Z  INFO browserq::scheduler: command end job=bq-ud0wca5meg3g cmd=15 outcome="succeeded" exit_code=Some(0) ms=5
+2026-10-02T23:27:30.857339Z  INFO browserq::scheduler: command start job=bq-ud0wca5meg3g cmd=16 verb=cookies import class="mutating"
+2026-10-02T23:27:30.862786Z  INFO browserq::scheduler: command end job=bq-ud0wca5meg3g cmd=16 outcome="succeeded" exit_code=Some(0) ms=4
+2026-10-02T23:27:30.866617Z  INFO browserq::scheduler: closing job=bq-ud0wca5meg3g reason=closed_by_owner
+2026-10-02T23:27:30.901977Z  INFO browserq::scheduler: released (verified) job=bq-ud0wca5meg3g reason=closed_by_owner
+2026-10-02T23:27:30.911274Z  INFO browserq::scheduler: queued job=bq-g254u777bhoq agent=probe engine="lightpanda" seq=4
+2026-10-02T23:27:30.912117Z  INFO browserq::scheduler: admitted job=bq-g254u777bhoq engine="lightpanda"
+2026-10-02T23:27:30.917765Z  INFO browserq::scheduler: command start job=bq-g254u777bhoq cmd=17 verb=open class="read_only"
+2026-10-02T23:27:31.201509Z  INFO browserq::scheduler: command end job=bq-g254u777bhoq cmd=17 outcome="succeeded" exit_code=Some(0) ms=247
+2026-10-02T23:27:31.204835Z  INFO browserq::scheduler: command start job=bq-g254u777bhoq cmd=18 verb=get text class="read_only"
+2026-10-02T23:27:31.212079Z  INFO browserq::scheduler: command end job=bq-g254u777bhoq cmd=18 outcome="succeeded" exit_code=Some(0) ms=6
+2026-10-02T23:27:31.217314Z  INFO browserq::scheduler: closing job=bq-g254u777bhoq reason=closed_by_owner
+2026-10-02T23:27:31.247751Z  INFO browserq::scheduler: released (verified) job=bq-g254u777bhoq reason=closed_by_owner
+2026-10-02T23:27:31.249759Z  INFO browserq::scheduler: shutdown: cancelling queue and closing active sessions
+2026-10-02T23:27:31.249935Z  INFO browserq::daemon: stopped
 
 ok
 test real_lightpanda_public_page_extraction ... $ browserq start --engine lightpanda --wait 30s
   exit=Some(0)
-  stdout: bq-xwucr8jlyxjg
-  stderr: browserq: bq-xwucr8jlyxjg admitted (lightpanda)
-$ browserq exec bq-xwucr8jlyxjg --timeout 60s -- open https://en.wikipedia.org/wiki/Rust_(programming_language)
+  stdout: bq-u7gt5667lwcu
+  stderr: browserq: bq-u7gt5667lwcu admitted (lightpanda)
+$ browserq exec bq-u7gt5667lwcu --timeout 60s -- open https://en.wikipedia.org/wiki/Rust_(programming_language)
   exit=Some(0)
   stdout: ✓ Rust (programming language) - Wikipedia
             https://en.wikipedia.org/wiki/Rust_(programming_language)
   stderr: 
-$ browserq exec bq-xwucr8jlyxjg -- get title
+$ browserq exec bq-u7gt5667lwcu -- get title
   exit=Some(0)
   stdout: Rust (programming language) - Wikipedia
   stderr: 
-$ browserq exec bq-xwucr8jlyxjg -- get text #firstHeading
+$ browserq exec bq-u7gt5667lwcu -- get text #firstHeading
   exit=Some(0)
   stdout: Rust (programming language)
   stderr: 
-$ browserq exec bq-xwucr8jlyxjg -- snapshot -i -c -d 4
+$ browserq exec bq-u7gt5667lwcu -- snapshot -i -c -d 4
   exit=Some(0)
   stdout: - link "Jump to content" [ref=e1]
           - navigation "Site" [ref=e2]
@@ -270,36 +438,36 @@ $ browserq exec bq-xwucr8jlyxjg -- snapshot -i -c -d 4
             - link "Current events" [ref=e8]
             - lin …
   stderr: 
-$ browserq exec bq-xwucr8jlyxjg -- eval document.querySelectorAll('#bodyContent a').length
+$ browserq exec bq-u7gt5667lwcu -- eval document.querySelectorAll('#bodyContent a').length
   exit=Some(0)
   stdout: 1820
   stderr: 
-$ browserq close bq-xwucr8jlyxjg
+$ browserq close bq-u7gt5667lwcu
   exit=Some(0)
-  stdout: bq-xwucr8jlyxjg closed (closed_by_owner)
+  stdout: bq-u7gt5667lwcu closed (closed_by_owner)
   stderr: 
 --- daemon log ---
-2026-10-02T22:39:54.325506Z  INFO browserq::daemon: browserq daemon starting cgroup_root=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/browserq-1bcefc20.scope controllers=["memory", "pids"] lightpanda=true max_sessions=2 max_queue=4 memory_guard=MemoryGuardConfig { min_mem_available_mib: None, max_psi_some_avg10: None }
-2026-10-02T22:39:54.328302Z  INFO browserq::daemon: reconciliation complete instance=7c9067ab6ba9 closed=0 quarantined=0 commands_outcome_unknown=0 orphans=0
-2026-10-02T22:39:54.328405Z  INFO browserq::daemon: listening socket=/tmp/bq-real-iLlPX9/run/browserq.sock
-2026-10-02T22:39:54.336833Z  INFO browserq::scheduler: queued job=bq-xwucr8jlyxjg agent=probe engine="lightpanda" seq=1
-2026-10-02T22:39:54.337356Z  INFO browserq::scheduler: admitted job=bq-xwucr8jlyxjg engine="lightpanda"
-2026-10-02T22:39:54.340512Z  INFO browserq::scheduler: command start job=bq-xwucr8jlyxjg cmd=1 verb=open class="read_only"
-2026-10-02T22:39:55.072185Z  INFO browserq::scheduler: command end job=bq-xwucr8jlyxjg cmd=1 outcome="succeeded" exit_code=Some(0) ms=702
-2026-10-02T22:39:55.075843Z  INFO browserq::scheduler: command start job=bq-xwucr8jlyxjg cmd=2 verb=get title class="read_only"
-2026-10-02T22:39:55.079683Z  INFO browserq::scheduler: command end job=bq-xwucr8jlyxjg cmd=2 outcome="succeeded" exit_code=Some(0) ms=3
-2026-10-02T22:39:55.081970Z  INFO browserq::scheduler: command start job=bq-xwucr8jlyxjg cmd=3 verb=get text class="read_only"
-2026-10-02T22:39:55.087707Z  INFO browserq::scheduler: command end job=bq-xwucr8jlyxjg cmd=3 outcome="succeeded" exit_code=Some(0) ms=5
-2026-10-02T22:39:55.090761Z  INFO browserq::scheduler: command start job=bq-xwucr8jlyxjg cmd=4 verb=snapshot class="read_only"
-2026-10-02T22:39:55.372377Z  INFO browserq::scheduler: command end job=bq-xwucr8jlyxjg cmd=4 outcome="succeeded" exit_code=Some(0) ms=278
-2026-10-02T22:39:55.377940Z  INFO browserq::scheduler: command start job=bq-xwucr8jlyxjg cmd=5 verb=eval class="mutating"
-2026-10-02T22:39:55.422450Z  INFO browserq::scheduler: command end job=bq-xwucr8jlyxjg cmd=5 outcome="succeeded" exit_code=Some(0) ms=44
-2026-10-02T22:39:55.426236Z  INFO browserq::scheduler: closing job=bq-xwucr8jlyxjg reason=closed_by_owner
-2026-10-02T22:39:55.458992Z  INFO browserq::scheduler: released (verified) job=bq-xwucr8jlyxjg reason=closed_by_owner
-2026-10-02T22:39:55.460331Z  INFO browserq::scheduler: shutdown: cancelling queue and closing active sessions
-2026-10-02T22:39:55.460473Z  INFO browserq::daemon: stopped
+2026-10-02T23:27:37.749271Z  INFO browserq::daemon: browserq daemon starting cgroup_root=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/browserq-54123314.scope controllers=["memory", "pids"] lightpanda=true max_sessions=2 max_queue=4 memory_guard=MemoryGuardConfig { min_mem_available_mib: None, max_psi_some_avg10: None }
+2026-10-02T23:27:37.752589Z  INFO browserq::daemon: reconciliation complete instance=852969e5ba1e closed=0 quarantined=0 commands_outcome_unknown=0 orphans=0
+2026-10-02T23:27:37.752733Z  INFO browserq::daemon: listening socket=/tmp/bq-real-D28q06/run/browserq.sock
+2026-10-02T23:27:37.815933Z  INFO browserq::scheduler: queued job=bq-u7gt5667lwcu agent=probe engine="lightpanda" seq=1
+2026-10-02T23:27:37.816518Z  INFO browserq::scheduler: admitted job=bq-u7gt5667lwcu engine="lightpanda"
+2026-10-02T23:27:37.830810Z  INFO browserq::scheduler: command start job=bq-u7gt5667lwcu cmd=1 verb=open class="read_only"
+2026-10-02T23:27:38.456627Z  INFO browserq::scheduler: command end job=bq-u7gt5667lwcu cmd=1 outcome="succeeded" exit_code=Some(0) ms=593
+2026-10-02T23:27:38.475229Z  INFO browserq::scheduler: command start job=bq-u7gt5667lwcu cmd=2 verb=get title class="read_only"
+2026-10-02T23:27:38.480362Z  INFO browserq::scheduler: command end job=bq-u7gt5667lwcu cmd=2 outcome="succeeded" exit_code=Some(0) ms=4
+2026-10-02T23:27:38.499248Z  INFO browserq::scheduler: command start job=bq-u7gt5667lwcu cmd=3 verb=get text class="read_only"
+2026-10-02T23:27:38.506997Z  INFO browserq::scheduler: command end job=bq-u7gt5667lwcu cmd=3 outcome="succeeded" exit_code=Some(0) ms=7
+2026-10-02T23:27:38.524890Z  INFO browserq::scheduler: command start job=bq-u7gt5667lwcu cmd=4 verb=snapshot class="read_only"
+2026-10-02T23:27:38.897532Z  INFO browserq::scheduler: command end job=bq-u7gt5667lwcu cmd=4 outcome="succeeded" exit_code=Some(0) ms=369
+2026-10-02T23:27:38.907990Z  INFO browserq::scheduler: command start job=bq-u7gt5667lwcu cmd=5 verb=eval class="mutating"
+2026-10-02T23:27:38.942660Z  INFO browserq::scheduler: command end job=bq-u7gt5667lwcu cmd=5 outcome="succeeded" exit_code=Some(0) ms=34
+2026-10-02T23:27:38.950290Z  INFO browserq::scheduler: closing job=bq-u7gt5667lwcu reason=closed_by_owner
+2026-10-02T23:27:38.993080Z  INFO browserq::scheduler: released (verified) job=bq-u7gt5667lwcu reason=closed_by_owner
+2026-10-02T23:27:38.995123Z  INFO browserq::scheduler: shutdown: cancelling queue and closing active sessions
+2026-10-02T23:27:38.995528Z  INFO browserq::daemon: stopped
 
 ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.91s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.09s
 

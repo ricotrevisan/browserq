@@ -351,6 +351,7 @@ impl Supervisor for CgroupSupervisor {
         for d in [
             &job_dir.join("home"),
             &job_dir.join("tmp"),
+            &job_dir.join("secrets"),
             &sock,
             &artifacts,
         ] {
@@ -470,6 +471,29 @@ impl Supervisor for CgroupSupervisor {
             let _ = fs::remove_dir(root.join("daemon"));
         }
         out
+    }
+
+    fn stage_secret(&self, h: &JobHandle, content: &[u8]) -> Result<PathBuf, String> {
+        let p = h
+            .job_dir
+            .join("secrets")
+            .join(format!("cookies-{}", crate::sys::random_hex(8)));
+        let mut f = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .custom_flags(libc::O_NOFOLLOW)
+            .open(&p)
+            .map_err(|e| format!("staging cookie file: {e}"))?;
+        f.write_all(content)
+            .map_err(|e| format!("staging cookie file: {e}"))?;
+        Ok(p)
+    }
+
+    fn discard_secret(&self, path: &Path) {
+        if path.starts_with(self.cfg.jobs_dir()) {
+            let _ = fs::remove_file(path);
+        }
     }
 
     fn usage(&self, h: &JobHandle) -> (Option<u64>, Option<u64>) {

@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Duration;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 
 use browserq::client::{Conn, call};
@@ -71,6 +71,9 @@ enum Cmd {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true, required = true)]
         args: Vec<String>,
     },
+    /// Import or clear cookies in a session (values never travel in argv).
+    #[command(subcommand)]
+    Cookies(CookiesCmd),
     /// Close a session (or cancel a queued one) and release its lease once
     /// every process is verified gone.
     #[command(alias = "cancel")]
@@ -105,6 +108,90 @@ enum Cmd {
         #[arg(long, default_value_t = true)]
         lightpanda_available: bool,
     },
+}
+
+#[derive(Subcommand)]
+enum CookiesCmd {
+    /// Import a cookie file (JSON array, "Copy as cURL" dump, or Cookie header).
+    /// The file is read here and sent over the private socket; the daemon
+    /// stages it 0600 for one agent-browser call and deletes it. Cookies live
+    /// only in this session's temporary profile and disappear on close.
+    Import {
+        job: String,
+        /// Cookie file path, or `-` for stdin.
+        file: PathBuf,
+        /// Scope cookies to this URL's host.
+        #[arg(long, conflicts_with = "domain", required_unless_present = "domain")]
+        url: Option<String>,
+        /// Scope cookies to this domain (e.g. example.com or .example.com).
+        #[arg(long)]
+        domain: Option<String>,
+        #[arg(long, value_parser = humantime::parse_duration)]
+        timeout: Option<Duration>,
+    },
+    /// Remove all cookies from the session.
+    Clear { job: String },
+}
+
+fn read_cookie_file(path: &std::path::Path) -> Result<String> {
+    use std::io::Read;
+    let limit = browserq::passthrough::MAX_COOKIE_BYTES as u64 + 1;
+    let mut buf = String::new();
+    if path.as_os_str() == "-" {
+        std::io::stdin().take(limit).read_to_string(&mut buf)?;
+    } else {
+        std::fs::File::open(path)
+            .with_context(|| format!("opening cookie file {}", path.display()))?
+            .take(limit)
+            .read_to_string(&mut buf)
+            .with_context(|| format!("reading cookie file {}", path.display()))?;
+    }
+    Ok(buf)
+}
+
+/// Print an exec result and map it to an exit code.
+fn finish_exec(resp: Response, json: bool) -> Result<u8> {
+    if json {
+        println!("{}", serde_json::to_string(&resp)?);
+    }
+    Ok(match resp {
+        Response::ExecResult {
+            outcome,
+            exit_code,
+            stdout,
+            stderr,
+            truncated,
+            artifacts,
+            ..
+        } => {
+            if !json {
+                print!("{stdout}");
+                eprint!("{stderr}");
+                if truncated {
+                    eprintln!("browserq: output truncated");
+                }
+                for a in &artifacts {
+                    eprintln!("browserq: artifact {a}");
+                }
+            }
+            match outcome {
+                CommandOutcome::Succeeded => 0,
+                CommandOutcome::Failed => exit_code.unwrap_or(1).clamp(1, 255) as u8,
+                CommandOutcome::TimedOut => {
+                    eprintln!(
+                        "browserq: command deadline exceeded; browser-side outcome unknown (not retried)"
+                    );
+                    124
+                }
+                CommandOutcome::Killed => {
+                    eprintln!("browserq: command killed (session closed or expired)");
+                    137
+                }
+                CommandOutcome::SpawnFailed | CommandOutcome::OutcomeUnknown => 70,
+            }
+        }
+        other => report(other, json),
+    })
 }
 
 fn exit_for(code: ErrorCode) -> u8 {
@@ -227,47 +314,40 @@ async fn client_main(cli: Cli) -> Result<u8> {
                 timeout_ms: ms(timeout),
             };
             let resp = call(&socket, &req).await?;
-            if json {
-                println!("{}", serde_json::to_string(&resp)?);
-            }
-            Ok(match resp {
-                Response::ExecResult {
-                    outcome,
-                    exit_code,
-                    stdout,
-                    stderr,
-                    truncated,
-                    artifacts,
-                    ..
-                } => {
-                    if !json {
-                        print!("{stdout}");
-                        eprint!("{stderr}");
-                        if truncated {
-                            eprintln!("browserq: output truncated");
-                        }
-                        for a in &artifacts {
-                            eprintln!("browserq: artifact {a}");
-                        }
-                    }
-                    match outcome {
-                        CommandOutcome::Succeeded => 0,
-                        CommandOutcome::Failed => exit_code.unwrap_or(1).clamp(1, 255) as u8,
-                        CommandOutcome::TimedOut => {
-                            eprintln!(
-                                "browserq: command deadline exceeded; browser-side outcome unknown (not retried)"
-                            );
-                            124
-                        }
-                        CommandOutcome::Killed => {
-                            eprintln!("browserq: command killed (session closed or expired)");
-                            137
-                        }
-                        CommandOutcome::SpawnFailed | CommandOutcome::OutcomeUnknown => 70,
-                    }
+            finish_exec(resp, json)
+        }
+        Cmd::Cookies(CookiesCmd::Import {
+            job,
+            file,
+            url,
+            domain,
+            timeout,
+        }) => {
+            let content = match read_cookie_file(&file) {
+                Ok(c) => c,
+                Err(e) => {
+                    eprintln!("browserq: {e:#}");
+                    return Ok(66);
                 }
-                other => report(other, json),
-            })
+            };
+            let req = Request::ImportCookies {
+                agent,
+                job_id: job,
+                content,
+                url,
+                domain,
+                timeout_ms: ms(timeout),
+            };
+            finish_exec(call(&socket, &req).await?, false)
+        }
+        Cmd::Cookies(CookiesCmd::Clear { job }) => {
+            let req = Request::Exec {
+                agent,
+                job_id: job,
+                args: vec!["cookies".into(), "clear".into()],
+                timeout_ms: None,
+            };
+            finish_exec(call(&socket, &req).await?, false)
         }
         Cmd::Close { job, json } => {
             let resp = call(&socket, &Request::Close { agent, job_id: job }).await?;

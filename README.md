@@ -78,7 +78,7 @@ pi and Codex runs: each leased a browserq session, ran `open`, `get title`,
 
 Remaining browser guidance outside browserq: the `bubble-plugin-development`
 branch-deletion helper drives Playwright Chromium directly with a Bubble
-login cookie (browserq supports neither Playwright scripts nor cookies), and
+login cookie (browserq runs agent-browser commands, not Playwright scripts), and
 a generic Playwright mention in the third-party `diagnosing-bugs` skill.
 
 Behaviour of the service on lab (checked after install): `systemctl --user
@@ -103,6 +103,8 @@ browserq --agent my-task close "$JOB"                                 # verified
 browserq start --detach --wait 10m      # print job id immediately; entry stays queued until its wait elapses
 browserq wait "$JOB" --wait 2m          # block until a detached entry is admitted
 browserq fallback "$JOB"                # read-only lightpanda session -> fresh chrome session
+browserq cookies import "$JOB" cookies.txt --domain example.com   # or --url URL; "-" = stdin
+browserq cookies clear "$JOB"
 browserq status [--all] [--json]        # leases, queue, memory guard, your sessions (memory, tasks, idle, time left)
 browserq route public-read              # engine guidance; see skills/browserq/SKILL.md
 ```
@@ -120,7 +122,7 @@ Allowed passthrough (everything else is rejected with a reason):
 `get text|html|value|attr|title|url|count|box|styles`,
 `is visible|enabled|checked`, `wait [sel|ms] [--url --load --text --timeout]`,
 `scroll`, `scrollintoview`, `back`, `forward`, `reload`, `console`,
-`errors`, `diff snapshot`, `set viewport|device|media|geo|offline`,
+`errors`, `diff snapshot`, `cookies clear`, `set viewport|device|media|geo|offline`,
 `tab [list|close|new [url]|<n>]`, `screenshot [sel] [name.png] [--full]`,
 `click [--new-tab]`, `dblclick`, `hover`, `focus`, `check`, `uncheck`,
 `type [--clear --delay]`, `fill`, `press`, `keyboard type|inserttext`,
@@ -273,7 +275,25 @@ command: verb (and sub-verb), read-only/mutating class, timestamps, exit code
 and outcome. It never stores arguments, URLs, selectors, typed text, page
 output, cookies or credentials, and the daemon logs the same metadata only.
 A test writes a URL with userinfo and a token plus a `fill` value and then
-scans the database and WAL bytes for them. Command output goes only to the
+scans the database and WAL bytes for them.
+
+**Cookies** enter only through `browserq cookies import <job> <file|-> (--url U | --domain D)`.
+The CLI reads the file (JSON array, "Copy as cURL" dump, or bare `Cookie:`
+header, up to 128 KiB) and sends the content over the 0600 socket. The
+daemon writes it to `jobs/<job>/secrets/cookies-<random>` (created
+exclusively, mode 0600, no symlink follow), runs
+`agent-browser cookies set --curl <that file> --url|--domain …` inside the
+job cgroup, and deletes the file after the command whatever its outcome
+(the job directory is removed on close anyway). Values never appear in argv,
+logs, the database or error messages (agent-browser does not echo them).
+Cookies live only in the session's temporary browser profile: they vanish on
+close, and a new session starts without them (verified for Chrome and
+Lightpanda against a loopback server that echoes the Cookie header).
+Reading cookies back (`cookies get`) and `cookies set` with inline values
+stay rejected. A cookie import marks the session as mutating, so Lightpanda
+→ Chrome fallback is refused afterwards. Scope is required: from
+`about:blank`, agent-browser 0.38.1 refuses JSON and cURL imports without
+`--url`/`--domain` ("Invalid cookie fields"). Command output goes only to the
 calling client. Screenshot artifacts are kept in
 `state_dir/artifacts/<job>/` (0700) after the session ends; delete them
 when no longer needed.
@@ -337,8 +357,8 @@ unvalidated.
   user who finds them. browserq rejects `get cdp-url`, `connect`, `--cdp`,
   `stream enable` and `inspect` in passthrough, but does not network-isolate
   jobs.
-- Not all agent-browser features are exposed (cookies, storage, state,
-  auth vault, profiles, uploads/downloads, PDF, HAR/trace/record, network
+- Not all agent-browser features are exposed (reading cookies, storage,
+  state files, auth vault, profiles, uploads/downloads, PDF, HAR/trace/record, network
   routing, batch, plugins, dashboard). Text arguments that start with `-`
   cannot be passed (agent-browser would parse them as options).
 - Requires cgroup v2 delegation via a systemd user manager. Without it the
@@ -363,9 +383,9 @@ BROWSERQ_REAL_BROWSER_TESTS=1 cargo test --test real_browsers -- --nocapture --t
 | Suite | What it proves |
 |---|---|
 | unit (`src/`) | passthrough allow-list incl. global flags anywhere / `--`-injection / non-http URLs / path confinement; memory-guard parsing and fail-closed; pilot config parses; job id format; routing table. |
-| `tests/scheduler.rs` (real socket + scheduler + SQLite, fake supervisor) | shared cap + FIFO across agents/engines; full queue; bounded wait/timeout; waiter abandonment vs detached; explicit cancel; one lease across commands and idle gaps, then idle expiry; command deadline (no retry); busy; lifetime kill; failed cleanup → quarantine retains capacity until verified; owner isolation (other agent and other uid); unsafe passthrough rejected before running; no URLs/args/secrets in the DB; restart reconciliation incl. orphan sweep and `outcome_unknown` without replay; restart with unverifiable job keeps capacity; memory guard pause/resume; fallback allowed/refused; shutdown. |
-| `tests/cgroup_daemon.rs` (real binary + CLI + delegated scope + stand-in agent-browser that setsid-daemonizes and double-forks a helper) | descendants contained and killed on close, cgroup/job dir removed; env cleared; socket/dir/DB modes; CLI rejection and cross-agent exit codes; SIGKILL of the daemon then restart reclaims surviving processes, marks the in-flight command `outcome_unknown`, old scope collected, nothing re-run; SIGTERM shutdown releases everything; second daemon refused by lock. |
-| `tests/real_browsers.rs` (opt-in; real agent-browser, Chromium, Lightpanda 1.0.0, network) | Chrome and Lightpanda: open/title/snapshot/eval/read/`--json`; process counts; loopback-only listeners; stream server closed; Lightpanda telemetry opt-out present in its process env; screenshots; cleanup verified; two concurrent real sessions with a third timing out (exit 75); Lightpanda → Chrome fallback; Wikipedia extraction on Lightpanda. Pre-existing non-browserq agent-browser processes are logged before/after (still present in the recorded run; logged, not asserted, because other users' sessions may end on their own). |
+| `tests/scheduler.rs` (real socket + scheduler + SQLite, fake supervisor) | shared cap + FIFO across agents/engines; full queue; bounded wait/timeout; waiter abandonment vs detached; explicit cancel; one lease across commands and idle gaps, then idle expiry; command deadline (no retry); busy; lifetime kill; failed cleanup → quarantine retains capacity until verified; owner isolation (other agent and other uid); unsafe passthrough rejected before running; no URLs/args/secrets in the DB; restart reconciliation incl. orphan sweep and `outcome_unknown` without replay; restart with unverifiable job keeps capacity; memory guard pause/resume; fallback allowed/refused; shutdown; cookie import staged then discarded, never in argv/DB, blocks fallback; cookie import scope/size/ownership validation. |
+| `tests/cgroup_daemon.rs` (real binary + CLI + delegated scope + stand-in agent-browser that setsid-daemonizes and double-forks a helper) | descendants contained and killed on close, cgroup/job dir removed; env cleared; socket/dir/DB modes; CLI rejection and cross-agent exit codes; SIGKILL of the daemon then restart reclaims surviving processes, marks the in-flight command `outcome_unknown`, old scope collected, nothing re-run; SIGTERM shutdown releases everything; second daemon refused by lock; cookie import from file and stdin: staged file is 0600 under the job's `secrets/`, byte-identical, deleted after the call, value absent from daemon log and DB. |
+| `tests/real_browsers.rs` (opt-in; real agent-browser, Chromium, Lightpanda 1.0.0, network) | Chrome and Lightpanda: open/title/snapshot/eval/read/`--json`; process counts; loopback-only listeners; stream server closed; Lightpanda telemetry opt-out present in its process env; screenshots; cleanup verified; two concurrent real sessions with a third timing out (exit 75); Lightpanda → Chrome fallback; Wikipedia extraction on Lightpanda; cookie import (`--domain` and `--url`) received by a loopback echo server on both engines, removed by `cookies clear`, absent in a new session, value absent from daemon log and DB. Pre-existing non-browserq agent-browser processes are logged before/after (still present in the recorded run; logged, not asserted, because other users' sessions may end on their own). |
 | not exercised | the socket-level refusal of a peer with a different uid (`server.rs`) is implemented but untested: the host has one account. The scheduler-level owner check for a foreign uid is tested. |
 
 ## Rollback

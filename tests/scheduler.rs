@@ -490,7 +490,7 @@ async fn sessions_are_isolated_by_owner() {
                 agent: "alice".into(),
             },
             job: a.clone(),
-            args: vec!["get".into(), "url".into()],
+            req: browserq::scheduler::ExecReq::Passthrough(vec!["get".into(), "url".into()]),
             timeout: None,
             reply: tx,
         })
@@ -790,4 +790,118 @@ async fn shutdown_cancels_queue_and_closes_sessions() {
         ("closed".into(), Some("daemon_shutdown".into()))
     );
     assert_eq!(h.sup.live_count(), 0);
+}
+
+async fn import_cookies(
+    h: &H,
+    agent: &str,
+    job: &str,
+    content: &str,
+    url: Option<&str>,
+    domain: Option<&str>,
+) -> Response {
+    call(
+        &h.sock(),
+        &Request::ImportCookies {
+            agent: agent.into(),
+            job_id: job.into(),
+            content: content.into(),
+            url: url.map(Into::into),
+            domain: domain.map(Into::into),
+            timeout_ms: None,
+        },
+    )
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn cookie_import_is_staged_then_discarded_and_never_persisted() {
+    let h = H::new(|_| {}).await;
+    let lp = h.admitted("a", Engine::Lightpanda).await;
+    let secret = "sid=SUPERSECRETCOOKIE; pref=x";
+    let r = import_cookies(&h, "a", &lp, secret, None, Some("example.com")).await;
+    assert!(
+        matches!(
+            r,
+            Response::ExecResult {
+                outcome: CommandOutcome::Succeeded,
+                ..
+            }
+        ),
+        "{r:?}"
+    );
+
+    {
+        let st = h.sup.state.lock().unwrap();
+        let (_, args) = st.runs.last().unwrap();
+        assert_eq!(&args[..3], ["cookies", "set", "--curl"]);
+        assert!(
+            args[3].starts_with(&format!("/fake/jobs/{lp}/secrets/")),
+            "{args:?}"
+        );
+        assert_eq!(&args[4..], ["--domain", "example.com"]);
+        assert!(
+            args.iter().all(|a| !a.contains("SUPERSECRET")),
+            "value leaked into argv"
+        );
+        assert_eq!(st.staged_total, 1);
+        assert!(st.staged.is_empty(), "staged cookie file not discarded");
+    }
+    assert_eq!(
+        h.store().commands_of(&lp).unwrap(),
+        vec![("cookies import".to_string(), "succeeded".to_string())]
+    );
+    // Imported auth state is never carried into a fallback session.
+    let f = call(
+        &h.sock(),
+        &Request::Fallback {
+            agent: "a".into(),
+            job_id: lp.clone(),
+            wait_ms: None,
+            detach: false,
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(err_code(&f), ErrorCode::FallbackNotAllowed);
+    // `cookies clear` is allowed passthrough.
+    let r = h.exec("a", &lp, &["cookies", "clear"], None).await;
+    assert!(matches!(
+        r,
+        Response::ExecResult {
+            outcome: CommandOutcome::Succeeded,
+            ..
+        }
+    ));
+    h.close("a", &lp).await;
+
+    let mut bytes = Vec::new();
+    for suffix in ["", "-wal"] {
+        if let Ok(b) = std::fs::read(format!("{}{}", h.cfg.db_path().display(), suffix)) {
+            bytes.extend(b);
+        }
+    }
+    assert!(!String::from_utf8_lossy(&bytes).contains("SUPERSECRET"));
+}
+
+#[tokio::test]
+async fn cookie_import_validation_and_ownership() {
+    let h = H::new(|_| {}).await;
+    let a = h.admitted("a", Engine::Chrome).await;
+    for (content, url, domain) in [
+        ("sid=1", None, None),
+        ("sid=1", Some("https://x.example"), Some("x.example")),
+        ("sid=1", Some("file:///etc/passwd"), None),
+        ("sid=1", None, Some("--cdp")),
+        ("   ", None, Some("x.example")),
+    ] {
+        let r = import_cookies(&h, "a", &a, content, url, domain).await;
+        assert_eq!(err_code(&r), ErrorCode::Rejected, "{url:?} {domain:?}");
+    }
+    let r = import_cookies(&h, "intruder", &a, "sid=1", None, Some("x.example")).await;
+    assert_eq!(err_code(&r), ErrorCode::NotFound);
+    let st = h.sup.state.lock().unwrap();
+    assert_eq!(st.staged_total, 0, "nothing staged for rejected imports");
+    assert!(st.runs.is_empty());
 }

@@ -80,6 +80,10 @@ pub trait Supervisor: Send + Sync + 'static {
         roots: &[String],
         known: &HashSet<PathBuf>,
     ) -> Vec<(PathBuf, Reclaim)>;
+    /// Write secret material (cookie file) into the job, readable only by
+    /// this user, for a single command. Paired with `discard_secret`.
+    fn stage_secret(&self, h: &JobHandle, content: &[u8]) -> Result<PathBuf, String>;
+    fn discard_secret(&self, path: &Path);
     /// (memory.current bytes, pids.current). Note pids.current counts tasks,
     /// i.e. threads, not processes.
     fn usage(&self, h: &JobHandle) -> (Option<u64>, Option<u64>);

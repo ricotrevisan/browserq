@@ -54,8 +54,8 @@ pub fn advise(w: Workflow, lightpanda_available: bool) -> Advice {
         },
         Workflow::Authenticated => Advice {
             engine: Engine::Chrome,
-            rationale: "login/profile/cookie workflows are not validated on Lightpanda; browserq also rejects \
-                        profile/state/cookie passthrough in this pilot.",
+            rationale: "login workflows are not validated on Lightpanda. Import cookies with \
+                        `browserq cookies import`; profiles and saved auth state are not supported.",
         },
         Workflow::Interactive => Advice {
             engine: Engine::Chrome,

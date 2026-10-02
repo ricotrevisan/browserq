@@ -65,6 +65,14 @@ case "${args[0]}" in
   close) [ -f "$SD/s.pid" ] && kill "$(cat "$SD/s.pid")"; echo closed;;   # leaves the helper behind
   wait) ensure_daemon; sleep $(( ${args[1]} / 1000 )); echo waited;;
   stream) echo "stream ${args[1]}";;
+  cookies)
+    if [ "${args[1]}" = set ]; then
+      f="${args[3]}"
+      echo "$(stat -c %a "$f") $(sha256sum < "$f" | cut -d' ' -f1) ${args[4]} ${args[5]} $f" > "__DIR__/cookie.log"
+      echo "✓ Done"
+    else
+      echo "✓ Cookies cleared"
+    fi;;
   *) ensure_daemon; echo "fake:${args[*]}";;
 esac
 "#;
@@ -473,4 +481,107 @@ fn second_daemon_on_same_state_is_refused() {
         String::from_utf8_lossy(&o.stderr).contains("another browserq daemon"),
         "{o:?}"
     );
+}
+
+#[test]
+fn cookie_import_stages_private_file_and_removes_it() {
+    if !systemd_user_available() {
+        eprintln!("SKIPPED: systemd user manager with delegation unavailable");
+        return;
+    }
+    let d = Daemon::new();
+    let job = stdout(&d.cli(&["--agent", "t", "start"]));
+    let secret = "sid=VERYSECRETSESSIONVALUE; theme=dark\n";
+    let file = d.dir.path().join("cookies.txt");
+    fs::write(&file, secret).unwrap();
+    let o = d.cli(&[
+        "--agent",
+        "t",
+        "cookies",
+        "import",
+        &job,
+        file.to_str().unwrap(),
+        "--domain",
+        "example.com",
+    ]);
+    assert!(o.status.success(), "{o:?}");
+    let log = fs::read_to_string(d.dir.path().join("cookie.log")).unwrap();
+    let parts: Vec<&str> = log.split_whitespace().collect();
+    assert_eq!(parts[0], "600", "staged file mode");
+    let want = Command::new("sha256sum").arg(&file).output().unwrap();
+    assert_eq!(
+        parts[1],
+        String::from_utf8_lossy(&want.stdout)
+            .split_whitespace()
+            .next()
+            .unwrap()
+    );
+    assert_eq!(&parts[2..4], ["--domain", "example.com"]);
+    let staged = Path::new(parts[4]);
+    assert!(staged.starts_with(d.dir.path().join("state/jobs").join(&job).join("secrets")));
+    assert!(
+        !staged.exists(),
+        "staged cookie file not removed after the command"
+    );
+
+    // Missing scope is refused by the CLI before anything is sent.
+    let o = d.cli(&[
+        "--agent",
+        "t",
+        "cookies",
+        "import",
+        &job,
+        file.to_str().unwrap(),
+    ]);
+    assert!(!o.status.success());
+    // stdin works too.
+    let mut c = Command::new(BIN)
+        .arg("--socket")
+        .arg(d.socket())
+        .args([
+            "--agent",
+            "t",
+            "cookies",
+            "import",
+            &job,
+            "-",
+            "--url",
+            "https://example.com/",
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    use std::io::Write;
+    c.stdin
+        .take()
+        .unwrap()
+        .write_all(secret.as_bytes())
+        .unwrap();
+    assert!(c.wait_with_output().unwrap().status.success());
+    assert!(
+        d.cli(&["--agent", "t", "cookies", "clear", &job])
+            .status
+            .success()
+    );
+    assert!(d.cli(&["--agent", "t", "close", &job]).status.success());
+    assert!(!d.dir.path().join("state/jobs").join(&job).exists());
+
+    // The value never reaches the database or the daemon log.
+    let mut hay = Vec::new();
+    for e in fs::read_dir(d.dir.path()).unwrap().flatten() {
+        if e.file_name().to_string_lossy().starts_with("daemon-") {
+            hay.extend(fs::read(e.path()).unwrap());
+        }
+    }
+    for f in ["state/browserq.sqlite3", "state/browserq.sqlite3-wal"] {
+        if let Ok(b) = fs::read(d.dir.path().join(f)) {
+            hay.extend(b);
+        }
+    }
+    assert!(!String::from_utf8_lossy(&hay).contains("VERYSECRET"));
+    let cmds = d.store().commands_of(&job).unwrap();
+    let verbs: Vec<&str> = cmds.iter().map(|(v, _)| v.as_str()).collect();
+    assert_eq!(verbs, ["cookies import", "cookies import", "cookies clear"]);
 }

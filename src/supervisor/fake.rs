@@ -24,6 +24,9 @@ pub struct FakeState {
     /// Every executed command: (job id, args).
     pub runs: Vec<(String, Vec<String>)>,
     pub cleanups: Vec<String>,
+    /// Secrets staged and not yet discarded: path -> content.
+    pub staged: HashMap<PathBuf, Vec<u8>>,
+    pub staged_total: usize,
 }
 
 pub struct FakeSupervisor {
@@ -198,6 +201,20 @@ impl Supervisor for FakeSupervisor {
             .into_iter()
             .map(|p| (p, Reclaim::Reclaimed))
             .collect()
+    }
+
+    fn stage_secret(&self, h: &JobHandle, content: &[u8]) -> Result<PathBuf, String> {
+        let mut st = self.state.lock().unwrap();
+        st.staged_total += 1;
+        let p = h
+            .job_dir
+            .join(format!("secrets/cookies-{}", st.staged_total));
+        st.staged.insert(p.clone(), content.to_vec());
+        Ok(p)
+    }
+
+    fn discard_secret(&self, path: &Path) {
+        self.state.lock().unwrap().staged.remove(path);
     }
 
     fn usage(&self, _h: &JobHandle) -> (Option<u64>, Option<u64>) {
