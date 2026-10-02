@@ -3,9 +3,7 @@ name: browserq
 description: Browser automation on lab through the browserq admission queue. Use whenever a task needs a browser session (open, snapshot, extract, click, screenshot) or a choice between Chrome and Lightpanda.
 ---
 
-<!-- DRAFT for the lab pilot. Lives in the browserq repo; not installed globally. -->
-
-browserq leases one browser session at a time from a shared, capped pool and runs `agent-browser` commands inside it. One lease covers the whole session, so hold it across all your steps and release it promptly.
+Run all browser automation through browserq: `agent-browser` runs only as `browserq exec <job> -- <command>`. browserq leases one browser session at a time from a shared, capped pool and runs the commands inside it. One lease covers the whole session, so hold it across all your steps and release it promptly.
 
 ## Steps
 

@@ -13,7 +13,7 @@ the default engine; Lightpanda is opt-in for validated read-only work.
 - [Setup](#setup) · [Commands](#commands) · [Observed agent-browser behaviour](#observed-agent-browser-0381-behaviour)
 - [Design](#design) · [Configuration rationale](#configuration-rationale) · [Limits](#limits-and-honest-scope)
 - [Test evidence](#test-evidence) · [Rollback](#rollback) · [Enforcement roadmap](#how-a-managed-agent-entry-point-will-enforce-admission)
-- Agent-facing skill/routing draft: [`skills/browserq/SKILL.md`](skills/browserq/SKILL.md)
+- Agent-facing skill and routing: [`skills/browserq/SKILL.md`](skills/browserq/SKILL.md) (installed copy: `~/skills/skills/browserq`, see [Agent routing](#agent-routing-lab))
 - Lightpanda provenance: [`pilot-assets/lightpanda/LOCK.md`](pilot-assets/lightpanda/LOCK.md)
 
 ## Setup
@@ -59,6 +59,27 @@ run here and call `~/.local/bin/agent-browser` (132 agent-browser sessions in
 the preceding 7 days). `office` is macOS (no cgroups, so unsupported) and
 showed no agent-browser use in that week; `hetzner` has no agent-browser.
 The openclaw fleet has its own install and is out of scope.
+
+### Agent routing (lab)
+
+The skill's canonical copy is `~/skills/skills/browserq/SKILL.md`
+(committed locally in `~/skills`, not pushed), kept identical to
+`skills/browserq/SKILL.md` here. It is symlinked into `~/.agents/skills`
+(pi), `~/.claude/skills`, `~/.codex/skills` and `~/.prime/agent/skills`.
+`~/.codex/AGENTS.md` (also included by `~/.claude/CLAUDE.md`),
+`~/.pi/agent/AGENTS.md` and `~/.prime/agent/AGENTS.md` end with a
+"Browser automation" section routing all browser automation through
+browserq; each edit left a `*.bak-browserq-<timestamp>` backup.
+
+Checked on 2026-10-03 with a neutral prompt ("open https://example.com/ in a
+real browser, give the title and link text") in fresh headless Claude Code,
+pi and Codex runs: each leased a browserq session, ran `open`, `get title`,
+`get text`, closed it, and created no direct agent-browser session.
+
+Remaining browser guidance outside browserq: the `bubble-plugin-development`
+branch-deletion helper drives Playwright Chromium directly with a Bubble
+login cookie (browserq supports neither Playwright scripts nor cookies), and
+a generic Playwright mention in the third-party `diagnosing-bugs` skill.
 
 Behaviour of the service on lab (checked after install): `systemctl --user
 restart browserq` closes live sessions with verified cleanup
@@ -356,8 +377,10 @@ browserq changes nothing global, so rollback is local:
    Foreground daemon: Ctrl-C or `kill -TERM <daemon pid>` (from
    `browserq status`). Either way it cancels the queue and closes sessions
    with verified cleanup.
-2. Agents go back to calling `agent-browser` directly (unchanged by this
-   project).
+2. Undo agent routing: remove the four `browserq` skill symlinks and the
+   "Browser automation" section from the three instruction files (or restore
+   their `*.bak-browserq-*` backups); agents then call `agent-browser`
+   directly again (the binary itself was never changed).
 3. Optionally remove files: `~/.local/bin/browserq`,
    `~/.config/browserq/`, `~/.local/share/browserq/`,
    `~/.local/state/browserq/`, and the build outputs /
