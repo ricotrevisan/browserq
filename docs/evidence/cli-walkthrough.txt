@@ -1,0 +1,58 @@
+$ browserq status
+leases 0/2  queue 0/8  engines chrome,lightpanda  daemon pid 356587 (ce34d84d564e)
+memory guard: admitting (MemAvailable 7948 MiB, min 2048; PSI some avg10 0.00, max 10.00)
+no sessions for uid 1000 agent walkthrough
+$ browserq start --engine lightpanda
+browserq: bq-v25g4wvk8mlu admitted (lightpanda)
+bq-v25g4wvk8mlu
+$ browserq exec bq-v25g4wvk8mlu -- open https://example.com/
+✓ Example Domain
+  https://example.com/
+$ browserq exec bq-v25g4wvk8mlu -- snapshot -i
+- link "Learn more" [ref=e1]
+$ browserq exec bq-v25g4wvk8mlu -- screenshot lp.png
+✓ Screenshot saved to /tmp/bq-walk/state/artifacts/bq-v25g4wvk8mlu/lp.png
+browserq: artifact /tmp/bq-walk/state/artifacts/bq-v25g4wvk8mlu/lp.png
+$ browserq exec bq-v25g4wvk8mlu -- get url --session other
+browserq: Rejected: option '--session' is not allowed for 'get url' (values may not start with '-')
+exit=65
+$ browserq exec bq-v25g4wvk8mlu -- open file:///etc/passwd
+browserq: Rejected: only http and https URLs are allowed
+exit=65
+$ browserq start --engine chrome
+browserq: bq-q7kaw0qw9lcr admitted (chrome)
+bq-q7kaw0qw9lcr
+$ browserq exec bq-q7kaw0qw9lcr -- open https://example.com/
+✓ Example Domain
+  https://example.com/
+$ browserq exec bq-q7kaw0qw9lcr -- screenshot chrome.png
+✓ Screenshot saved to /tmp/bq-walk/state/artifacts/bq-q7kaw0qw9lcr/chrome.png
+browserq: artifact /tmp/bq-walk/state/artifacts/bq-q7kaw0qw9lcr/chrome.png
+$ browserq start --wait 3s
+browserq: bq-paomer7jieyz queued at 1/1
+browserq: bq-paomer7jieyz: not admitted
+browserq: QueueTimeout: no capacity within the queue wait; entry removed
+exit=75
+$ browserq status
+leases 2/2  queue 0/8  engines chrome,lightpanda  daemon pid 356587 (ce34d84d564e)
+memory guard: admitting (MemAvailable 7262 MiB, min 2048; PSI some avg10 0.00, max 10.00)
+JOB              AGENT        ENGINE     STATE        POS   IDLE   LEFT   MEM_MiB TASKS  note
+bq-v25g4wvk8mlu  walkthrough  lightpanda active         -      3   1795         9    22  
+bq-q7kaw0qw9lcr  walkthrough  chrome     active         -      3   1796       323   154  
+$ browserq --agent someone-else close bq-q7kaw0qw9lcr
+browserq: NotFound: no such session for this owner
+exit=66
+$ browserq exec --timeout 1s bq-q7kaw0qw9lcr -- wait 5000
+browserq: command deadline exceeded; browser-side outcome unknown (not retried)
+exit=124
+$ browserq exec bq-q7kaw0qw9lcr -- get title
+Example Domain
+exit=0
+$ browserq close bq-v25g4wvk8mlu
+bq-v25g4wvk8mlu closed (closed_by_owner)
+$ browserq close bq-q7kaw0qw9lcr
+bq-q7kaw0qw9lcr closed (closed_by_owner)
+$ browserq status --all
+leases 0/2  queue 0/8  engines chrome,lightpanda  daemon pid 356587 (ce34d84d564e)
+memory guard: admitting (MemAvailable 8448 MiB, min 2048; PSI some avg10 0.00, max 10.00)
+no sessions for uid 1000 agent walkthrough

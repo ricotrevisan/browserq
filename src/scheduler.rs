@@ -1131,7 +1131,7 @@ impl Scheduler {
         let sessions = sessions
             .into_iter()
             .map(|s| {
-                let (mem, pids) = s
+                let (mem, tasks) = s
                     .handle
                     .as_ref()
                     .map(|h| self.sup.usage(h))
@@ -1157,7 +1157,7 @@ impl Scheduler {
                     mutated: s.mutated,
                     commands: s.commands,
                     memory_bytes: mem,
-                    pids,
+                    tasks,
                     fallback_of: s.fallback_of.clone(),
                     note: s.note.clone(),
                 }

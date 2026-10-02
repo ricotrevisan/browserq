@@ -327,7 +327,7 @@ fn cli_daemon_contains_and_cleans_daemonized_descendants() {
     let o = d.cli(&["--agent", "t", "status", "--json"]);
     let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
     assert_eq!(v["leased"], 1);
-    assert!(v["sessions"][0]["pids"].as_u64().unwrap() >= 2);
+    assert!(v["sessions"][0]["tasks"].as_u64().unwrap() >= 2);
 
     let o = d.cli(&["--agent", "t", "close", &job]);
     assert!(o.status.success(), "{o:?}");

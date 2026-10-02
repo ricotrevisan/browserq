@@ -1,0 +1,65 @@
+# browserq verification run
+date: 2026-10-02T22:39:20Z  host: lab  rustc 1.98.1 (48a229cea 2026-09-01)  cargo 1.98.1 (797e8a9bc 2026-08-05)
+agent-browser: agent-browser 0.38.1  chromium: Chromium 151.0.7922.169 built on Debian GNU/Linux 13 (trixie)
+lightpanda: 1.0.0  sha256: aa5a4b8ed53d1e38b3c73f5b2647d0a84a82e6744557f45f9a9c85858aa031c3
+
+$ cargo fmt --check
+ok (no diff)
+
+$ cargo clippy --all-targets -- -D warnings
+    Checking browserq v0.1.0 (/home/rico/.t3/worktrees/browserq/t3-build-rust-browser-queue-and-lightpanda-397e8a9a-0d6)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.23s
+
+$ cargo test
+     Running unittests src/lib.rs (target/debug/deps/browserq-38c0299ba81e3a08)
+test memguard::tests::parses_proc_formats ... ok
+test config::tests::rejects_unknown_keys ... ok
+test passthrough::tests::classifies_mutations ... ok
+test memguard::tests::unconfigured_guard_admits ... ok
+test memguard::tests::configured_guard_blocks_and_fails_closed ... ok
+test passthrough::tests::allows_common_read_only_workflow ... ok
+test passthrough::tests::positional_values_cannot_look_like_flags ... ok
+test config::tests::parses_pilot_config ... ok
+test passthrough::tests::screenshot_paths_are_confined ... ok
+test passthrough::tests::size_limits ... ok
+test routing::tests::only_public_read_routes_to_lightpanda ... ok
+test passthrough::tests::rejects_dangerous_verbs ... ok
+test sys::tests::job_ids_are_well_formed_and_distinct ... ok
+test passthrough::tests::rejects_non_http_urls ... ok
+test passthrough::tests::rejects_session_engine_and_endpoint_overrides_anywhere ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (target/debug/deps/browserq-d26fa7201e287d45)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/cgroup_daemon.rs (target/debug/deps/cgroup_daemon-8f28ee006bc43b50)
+test second_daemon_on_same_state_is_refused ... ok
+test sigterm_closes_sessions_and_releases_everything ... ok
+test cli_daemon_contains_and_cleans_daemonized_descendants ... ok
+test daemon_crash_then_restart_reclaims_owned_processes_without_replay ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+     Running tests/real_browsers.rs   [NOTE: without BROWSERQ_REAL_BROWSER_TESTS=1 these two return early (SKIPPED); see real-browsers.txt for the real run]
+test real_chrome_and_lightpanda_sessions ... ok
+test real_lightpanda_public_page_extraction ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/scheduler.rs (target/debug/deps/scheduler-def49e724743045c)
+test explicit_cancel_of_queued_entry ... ok
+test arguments_and_urls_are_not_persisted ... ok
+test fallback_refused_after_mutation_or_for_chrome ... ok
+test full_queue_is_rejected ... ok
+test memory_guard_pauses_admission_until_pressure_clears ... ok
+test read_only_lightpanda_session_can_fall_back_to_chrome ... ok
+test command_deadline_marks_timeout_and_keeps_session ... ok
+test bounded_queue_wait_times_out_and_leaves_queue ... ok
+test sessions_are_isolated_by_owner ... ok
+test shared_cap_and_fifo_admission ... ok
+test shutdown_cancels_queue_and_closes_sessions ... ok
+test unconfigured_engine_is_unavailable ... ok
+test unsafe_passthrough_is_rejected_before_running ... ok
+test restart_reconciles_owned_jobs_without_replay ... ok
+test abandoned_waiter_cancels_but_detached_entry_survives ... ok
+test concurrent_command_in_same_session_is_busy ... ok
+test restart_with_unverifiable_job_keeps_capacity_quarantined ... ok
+test absolute_lifetime_kills_running_command ... ok
+test failed_cleanup_quarantines_and_retains_capacity ... ok
+test one_lease_is_held_across_commands_and_idle_gaps ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.55s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

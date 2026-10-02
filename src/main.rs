@@ -418,14 +418,14 @@ fn print_status(v: &StatusView) {
     }
     if v.sessions.is_empty() {
         println!(
-            "no sessions for uid {} agent {}",
+            "no sessions (uid {}, agent {})",
             v.caller_uid, v.caller_agent
         );
         return;
     }
     println!(
         "{:<16} {:<12} {:<10} {:<11} {:>4} {:>6} {:>6} {:>9} {:>5}  note",
-        "JOB", "AGENT", "ENGINE", "STATE", "POS", "IDLE", "LEFT", "MEM_MiB", "PIDS"
+        "JOB", "AGENT", "ENGINE", "STATE", "POS", "IDLE", "LEFT", "MEM_MiB", "TASKS"
     );
     for s in &v.sessions {
         let opt = |o: Option<u64>| o.map_or("-".to_string(), |v| v.to_string());
@@ -443,7 +443,7 @@ fn print_status(v: &StatusView) {
             opt(s.idle_s),
             opt(s.lifetime_left_s),
             opt(s.memory_bytes.map(|b| b / (1024 * 1024))),
-            opt(s.pids),
+            opt(s.tasks),
             s.note.clone().unwrap_or_default(),
             s.fallback_of
                 .as_ref()

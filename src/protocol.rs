@@ -217,7 +217,8 @@ pub struct SessionView {
     pub mutated: bool,
     pub commands: u64,
     pub memory_bytes: Option<u64>,
-    pub pids: Option<u64>,
+    /// cgroup `pids.current`: tasks (threads), not processes.
+    pub tasks: Option<u64>,
     pub fallback_of: Option<String>,
     pub note: Option<String>,
 }

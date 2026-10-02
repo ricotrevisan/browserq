@@ -80,6 +80,7 @@ pub trait Supervisor: Send + Sync + 'static {
         roots: &[String],
         known: &HashSet<PathBuf>,
     ) -> Vec<(PathBuf, Reclaim)>;
-    /// (memory.current bytes, pids.current)
+    /// (memory.current bytes, pids.current). Note pids.current counts tasks,
+    /// i.e. threads, not processes.
     fn usage(&self, h: &JobHandle) -> (Option<u64>, Option<u64>);
 }
