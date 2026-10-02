@@ -1,0 +1,4 @@
+/target
+# Pilot binaries are fetched and hash-verified by scripts/fetch-lightpanda.sh; never committed.
+/pilot-assets/lightpanda/*/lightpanda
+/pilot-assets/lightpanda/*/*.partial

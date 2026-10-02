@@ -1,0 +1,40 @@
+# browserq lab pilot configuration.
+#
+# Every number here is an operator choice for the lab pilot, not a measured
+# capacity limit. See README.md "Configuration rationale" before changing.
+
+state_dir = "~/.local/state/browserq"
+runtime_dir = "~/.local/state/browserq/run"
+
+# Shared cap across all agents and engines. Conservative on purpose.
+max_sessions = 2
+max_queue = 8
+
+default_queue_wait = "60s"
+max_queue_wait = "10m"
+idle_timeout = "5m"
+max_session_lifetime = "30m"
+default_command_timeout = "60s"
+max_command_timeout = "5m"
+
+cleanup_graceful_timeout = "10s"
+cleanup_verify_timeout = "10s"
+quarantine_retry_interval = "30s"
+max_output_bytes = 4194304
+
+agent_browser_path = "~/.local/bin/agent-browser"
+
+# Pinned pilot asset fetched by scripts/fetch-lightpanda.sh (relative to this file).
+lightpanda_path = "../pilot-assets/lightpanda/1.0.0/lightpanda"
+lightpanda_sha256 = "aa5a4b8ed53d1e38b3c73f5b2647d0a84a82e6744557f45f9a9c85858aa031c3"
+
+# Optional per-job cgroup memory.max (bytes). Deliberately unset in the pilot:
+# no measured basis for a per-session ceiling yet.
+# job_memory_max_bytes = 1610612736
+
+[memory_guard]
+# Admission pauses (queue keeps waiting) while either condition holds.
+# Operator-chosen starting points for a 15 GiB host that also runs T3Code;
+# revisit with observed `browserq status` samples.
+min_mem_available_mib = 2048
+max_psi_some_avg10 = 10.0
