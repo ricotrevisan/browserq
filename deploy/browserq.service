@@ -1,0 +1,20 @@
+[Unit]
+Description=browserq: browser-session admission queue and supervisor (lab pilot)
+
+[Service]
+Type=simple
+# The service's own cgroup is delegated, so the daemon does not re-exec into a
+# transient scope; it creates <service>/daemon and <service>/job-<id> itself.
+ExecStart=%h/.local/bin/browserq daemon --config %h/.config/browserq/config.toml --no-scope
+Delegate=yes
+Environment=BROWSERQ_LOG=info
+Restart=on-failure
+RestartSec=5
+# Graceful shutdown closes every session with verified cleanup (up to
+# cleanup_graceful_timeout + cleanup_verify_timeout each, in parallel);
+# anything left afterwards is killed with the service cgroup.
+TimeoutStopSec=60
+KillMode=control-group
+
+[Install]
+WantedBy=default.target

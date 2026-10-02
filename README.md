@@ -30,14 +30,41 @@ cargo build --release                 # target/release/browserq
 ./target/release/browserq daemon --config config/pilot.toml
 ```
 
-The daemon runs in the foreground and logs to stderr (`BROWSERQ_LOG=debug`
-for more). On start it re-execs itself under
+Run that way, the daemon stays in the foreground and logs to stderr
+(`BROWSERQ_LOG=debug` for more). On start it re-execs itself under
 `systemd-run --user --scope -p Delegate=yes --collect --unit browserq-<hex>`
 so it owns a delegated cgroup; this transient scope disappears when the
-daemon and its jobs are gone. Nothing is installed as a service, nothing is
-written outside the configured `state_dir`/`runtime_dir` (pilot:
-`~/.local/state/browserq/`). Keep it running in tmux or similar; installing
-it as a persistent user service is a separate decision not taken here.
+daemon and its jobs are gone. The tests use this mode with their own
+temporary state directories, so they never touch an installed daemon.
+
+### Installed service (lab)
+
+```bash
+./scripts/install-lab.sh      # build, verify Lightpanda pin, install, enable, (re)start
+journalctl --user -u browserq -f
+systemctl --user status browserq
+```
+
+It installs a systemd **user** service ([`deploy/browserq.service`](deploy/browserq.service),
+`Delegate=yes`, `Restart=on-failure`, started at boot through the existing
+linger for `rico`) running `browserq daemon --no-scope`. Files:
+`~/.local/bin/browserq`, `~/.config/browserq/config.toml` (copied from
+`config/pilot.toml` on first install, then kept),
+`~/.local/share/browserq/lightpanda/1.0.0/lightpanda`, state in
+`~/.local/state/browserq/`. Nothing system-wide changes.
+
+Where to install: on each **Linux** machine whose agents run
+`agent-browser`. As of 2026-10-03 that is only lab: T3Code and its harnesses
+run here and call `~/.local/bin/agent-browser` (132 agent-browser sessions in
+the preceding 7 days). `office` is macOS (no cgroups, so unsupported) and
+showed no agent-browser use in that week; `hetzner` has no agent-browser.
+The openclaw fleet has its own install and is out of scope.
+
+Behaviour of the service on lab (checked after install): `systemctl --user
+restart browserq` closes live sessions with verified cleanup
+(`daemon_shutdown`); a SIGKILL of the main process makes systemd kill the
+remaining job processes with the service cgroup, and the restarted daemon
+records them as `daemon_restart_already_gone`.
 
 Clients find the socket at `~/.local/state/browserq/run/browserq.sock`
 (override with `--socket` or `BROWSERQ_SOCKET`).
@@ -324,13 +351,17 @@ BROWSERQ_REAL_BROWSER_TESTS=1 cargo test --test real_browsers -- --nocapture --t
 
 browserq changes nothing global, so rollback is local:
 
-1. Stop the daemon with Ctrl-C or `kill -TERM <daemon pid>` (from
-   `browserq status`). It cancels the queue and closes sessions with
-   verified cleanup; its transient scope then disappears.
+1. Stop the daemon. Installed service:
+   `systemctl --user disable --now browserq && rm ~/.config/systemd/user/browserq.service && systemctl --user daemon-reload`.
+   Foreground daemon: Ctrl-C or `kill -TERM <daemon pid>` (from
+   `browserq status`). Either way it cancels the queue and closes sessions
+   with verified cleanup.
 2. Agents go back to calling `agent-browser` directly (unchanged by this
    project).
-3. Optionally remove state: `rm -rf ~/.local/state/browserq` and the build
-   outputs / `pilot-assets/lightpanda/` in this repository.
+3. Optionally remove files: `~/.local/bin/browserq`,
+   `~/.config/browserq/`, `~/.local/share/browserq/`,
+   `~/.local/state/browserq/`, and the build outputs /
+   `pilot-assets/lightpanda/` in this repository.
 
 If the daemon was killed hard and will not be restarted, list leftovers
 with `systemctl --user list-units 'browserq-*'` and stop only those units
