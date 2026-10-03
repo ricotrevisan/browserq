@@ -76,10 +76,14 @@ real browser, give the title and link text") in fresh headless Claude Code,
 pi and Codex runs: each leased a browserq session, ran `open`, `get title`,
 `get text`, closed it, and created no direct agent-browser session.
 
-Remaining browser guidance outside browserq: the `bubble-plugin-development`
-branch-deletion helper drives Playwright Chromium directly with a Bubble
-login cookie (browserq runs agent-browser commands, not Playwright scripts), and
-a generic Playwright mention in the third-party `diagnosing-bugs` skill.
+The `bubble-plugin-development` branch-deletion helper was ported from a
+Playwright script to `scripts/delete-bubble-branch.sh`, which runs through
+browserq (cookie import + `exec`); its `--dry-run` was verified against the
+real `tiptap-plugin` editor. Remaining browser use outside browserq: a generic
+Playwright mention in the third-party `diagnosing-bugs` skill, and the
+Buildprint CLI: `buildprint login` installs cookies into agent-browser
+sessions per its help text, and `buildprint screenshot`/`test` start their own
+browser sessions (engine not checked).
 
 Behaviour of the service on lab (checked after install): `systemctl --user
 restart browserq` closes live sessions with verified cleanup
