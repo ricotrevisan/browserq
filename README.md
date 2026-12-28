@@ -130,8 +130,7 @@ Allowed passthrough (everything else is rejected with a reason):
 `tab [list|close|new [url]|<n>]`, `screenshot [sel] [name.png] [--full]`,
 `click [--new-tab]`, `dblclick`, `hover`, `focus`, `check`, `uncheck`,
 `type [--clear --delay]`, `fill`, `press`, `keyboard type|inserttext`,
-`select`, `drag`, `find`, `mouse move|down|up|wheel`, `eval [-b]`, and a
-leading `--json`. The last group (from `reload` and `click` on) is
+`select`, `drag`, `find`, `mouse move|down|up|wheel`, `eval [-b]`, and `--json` / `--observe`. The last group (from `reload` and `click` on) is
 classified *mutating*.
 
 ## Observed agent-browser 0.38.1 behaviour

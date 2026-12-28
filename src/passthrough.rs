@@ -200,10 +200,22 @@ pub fn validate(input: &[String], artifacts_dir: &Path) -> Result<Validated, Str
 
     let mut out = Vec::with_capacity(input.len());
     let mut rest = input;
-    // `--json` is the only global option a caller may choose: output format.
-    if rest[0] == "--json" {
-        out.push("--json".to_string());
-        rest = &rest[1..];
+    // Caller-chosen global options: output format (`--json`) and post-action
+    // delta observation (`--observe`). Allowed at most once each before the verb.
+    let mut seen_json = false;
+    let mut seen_observe = false;
+    while let Some(first) = rest.first() {
+        if first == "--json" && !seen_json {
+            seen_json = true;
+            out.push("--json".to_string());
+            rest = &rest[1..];
+        } else if first == "--observe" && !seen_observe {
+            seen_observe = true;
+            out.push("--observe".to_string());
+            rest = &rest[1..];
+        } else {
+            break;
+        }
     }
     let Some((verb, rest)) = rest.split_first() else {
         return Err("missing agent-browser command".into());
@@ -250,6 +262,12 @@ pub fn validate(input: &[String], artifacts_dir: &Path) -> Result<Validated, Str
     while i < rest.len() {
         let a = &rest[i];
         if a.starts_with('-') {
+            if a == "--observe" && !seen_observe {
+                seen_observe = true;
+                out.push("--observe".to_string());
+                i += 1;
+                continue;
+            }
             let Some((flag, takes)) = spec.flags.iter().find(|(f, _)| f == a) else {
                 return Err(format!(
                     "option '{}' is not allowed for '{}' (values may not start with '-')",
@@ -659,6 +677,40 @@ mod tests {
             vec!["cookies", "set", "a", "b"],
         ] {
             assert!(v(&bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn allows_observe_flag_leading_or_trailing_once() {
+        assert_eq!(
+            v(&["--observe", "click", "@e1"]).unwrap().args,
+            vec!["--observe", "click", "@e1"]
+        );
+        assert_eq!(
+            v(&["--json", "--observe", "click", "@e1"]).unwrap().args,
+            vec!["--json", "--observe", "click", "@e1"]
+        );
+        assert_eq!(
+            v(&["--observe", "--json", "fill", "@e2", "hi"]).unwrap().args,
+            vec!["--observe", "--json", "fill", "@e2", "hi"]
+        );
+        assert_eq!(
+            v(&["click", "@e1", "--observe"]).unwrap().args,
+            vec!["click", "@e1", "--observe"]
+        );
+        assert_eq!(
+            v(&["wait", "--load", "networkidle", "--observe"]).unwrap().args,
+            vec!["wait", "--load", "networkidle", "--observe"]
+        );
+        for bad in [
+            vec!["--observe"],
+            vec!["--observe", "--json"],
+            vec!["--observe", "--observe", "click", "@e1"],
+            vec!["--observe", "click", "@e1", "--observe"],
+            vec!["click", "@e1", "--observe", "--observe"],
+            vec!["wait", "--text", "--observe"],
+        ] {
+            assert!(v(&bad).is_err(), "accepted {bad:?}");
         }
     }
 
